@@ -27,3 +27,4 @@ jobs:
           path: results/attack_data
           key: attack-data-${{ hashFiles('tools/real_cases.json') }}
       - run: python tools/test_real.py
+      - run: python tools/test_triage.py

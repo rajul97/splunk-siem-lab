@@ -20,6 +20,12 @@ The tuning score is flattering, because I changed the rules while looking at tho
 
 The recordings hold 211,286 events and come from Splunk's public [attack_data](https://github.com/splunk/attack_data) project (Apache 2.0). They include Ryuk, REvil, Conti, Clop, LockBit, Olympic Destroyer, Qakbot and Snake. This repository downloads them from a fixed version and checks each file's SHA-256. It does not copy them.
 
+## Real attack or false alert?
+
+[![One alert from the case page with its log lines and the two choices](docs/screenshots/17_triage.png)](https://rajul97.github.io/splunk-lab/#triage)
+
+The case page includes [four alerts to investigate](https://rajul97.github.io/splunk-lab/#triage). Read the log, make your call, then compare it with mine. One alert is wrong, but the computer is infected anyway. `tools/test_triage.py` checks every quoted log line against the original recording.
+
 ## What the recorded attacks taught me
 
 The first version was perfect on logs I had generated myself. Then recorded attacks showed these problems:

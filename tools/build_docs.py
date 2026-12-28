@@ -216,6 +216,8 @@ sims = "".join(f"""<details name="step"{' open' if n == 0 else ''}><summary><tim
 <div><p><b>{escape(BY_ID[i]['name'])}</b> ({i}, ATT&amp;CK {BY_ID[i]['mitre']}), severity {BY_ID[i]['sev']}</p>
 <p>First step for the analyst: {escape(BY_ID[i]['action'][0].lower() + BY_ID[i]['action'][1:])}</p>
 <pre tabindex="0" aria-label="Splunk search for {i}"><code>{escape(BY_ID[i]['spl'].replace(' | ', chr(10) + '| '))}</code></pre></div></details>""" for n, (i, t, x) in enumerate(steps))
+data["triage"] = [{k: c[k] for k in ("tab", "rule", "recording", "alert", "real", "verdict", "why", "after", "next")}
+                  for c in json.loads((Path(__file__).parent / "triage.json").read_text(encoding="utf-8"))]
 page = (Path(__file__).parent / "case_page.html").read_text(encoding="utf-8")
 put("case/index.html", page.replace("{{STEPS}}", sims).replace("{{DATA}}", json.dumps(data).replace("<", "\\u003c")))
 passed = sum(got[k] == v for k, v in EXPECTED.items())

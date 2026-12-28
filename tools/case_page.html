@@ -29,6 +29,12 @@ header{padding:1rem var(--gut)}header a{display:inline-block;padding:.6rem 0;fon
 .file{background:#fff;padding:clamp(1.2rem,2.4vw,2rem);position:sticky;top:1rem}.file>p{margin-top:.8rem}.file ul{list-style:none;margin:1rem 0 0;padding:0}.file li{border-top:1px solid var(--line);padding:.8rem 0}
 .file li span{display:block}.file code{display:block;font:.88rem/1.55 "Plex Mono",monospace;overflow-wrap:anywhere;margin-top:.35rem}.bad{color:var(--red);font-weight:600}.good{color:#1c6b45;font-weight:600}
 section{padding:clamp(3.5rem,8vw,7rem) var(--gut)}section>p{margin-top:1.2rem}
+.tabs{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:2rem}.tabs button,.pick button,.more{font:600 1rem/1.2 "Plex Sans",sans-serif;min-height:2.75rem;padding:.5rem 1.2rem;border:1.5px solid var(--ink);border-radius:99px;background:none;color:inherit;cursor:pointer}
+.tabs button:hover,.pick button:hover,.more:hover{background:var(--pale)}.tabs button[aria-pressed=true],.pick button[aria-pressed=true]{background:var(--ink);color:#fff}
+.case{max-width:62rem;margin-top:2rem}.case>h3{margin-bottom:1rem}.case>h3:focus{outline:0}.log{list-style:none;margin:0;padding:0}.log li{display:grid;grid-template-columns:6rem minmax(0,1fr);gap:.3rem 1rem;padding:1rem 0;border-top:1px solid var(--line)}
+.log code{grid-column:2;font:.88rem/1.6 "Plex Mono",monospace;overflow-wrap:anywhere;color:var(--soft)}.log code span{display:block}
+.pick{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;padding:1.4rem 0;border-top:1px solid var(--line)}.pick p{margin-right:.6rem;font-weight:600}
+.answer{background:var(--pale);padding:clamp(1.3rem,3vw,2.4rem)}.answer h3{font-size:clamp(1.6rem,2.6vw,2.2rem)}.answer h3:focus{outline:0}.answer>p{margin-top:.9rem}.answer .log{margin:1.4rem 0 .4rem}.answer .log li{border-color:#b9c9bd}.more{margin-top:1.4rem}
 .scroll{overflow-x:auto;margin-top:2rem}table{border-collapse:collapse;width:100%;max-width:70rem;text-align:left;line-height:1.4}th,td{padding:.8rem 1.4rem .8rem 0;border-top:1px solid var(--line);vertical-align:top;font-weight:400}thead th{border:0;color:var(--soft)}tbody th{font-weight:600}
 .score{max-width:46rem}.score td{font:600 1.5rem/1.2 Archivo,sans-serif}
 .pale{background:var(--pale)}
@@ -38,7 +44,7 @@ pre{margin:1rem 0 0;padding:1.1rem 1.3rem;background:var(--deep);color:#eef7f0;o
 img{display:block;width:100%;height:auto;max-width:70rem;margin-top:2rem}figure{margin:0}figcaption{margin-top:.8rem;color:var(--soft);max-width:62ch}
 .limits ul{margin:1.4rem 0 0;padding-left:1.2rem;max-width:64ch}.limits li{margin-top:.6rem}
 footer{background:var(--deep);color:#eef7f0;padding:clamp(3rem,6vw,5rem) var(--gut)}footer h2{max-width:24ch}footer ul{list-style:none;padding:0;margin:1.8rem 0 0;display:flex;flex-wrap:wrap;gap:.4rem 2rem}footer a{display:inline-block;padding:.5rem 0;font-weight:600}footer p{margin-top:2rem;color:#bcd2c4}footer :focus-visible,pre:focus-visible{outline-color:#8fe3b4}
-@media(max-width:850px){.board{grid-template-columns:minmax(0,1fr)}.file{position:static;margin:.6rem 0 1rem}.names li:has(.file){width:100%}details>div{padding-left:0}summary{grid-template-columns:4.2rem minmax(0,1fr)}}
+@media(max-width:850px){.board{grid-template-columns:minmax(0,1fr)}.file{position:static;margin:.6rem 0 1rem}.names li:has(.file){width:100%}details>div{padding-left:0}.log li{grid-template-columns:minmax(0,1fr)}.log code{grid-column:1}summary{grid-template-columns:4.2rem minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style></head><body>
 <header><a href="https://rajul97.github.io/">Rajul Gupta</a></header>
@@ -51,7 +57,12 @@ footer{background:var(--deep);color:#eef7f0;padding:clamp(3rem,6vw,5rem) var(--g
 <div class="file" id="file" aria-live="polite"><noscript>This part needs JavaScript. The same results are in docs/real_results.json on GitHub.</noscript></div>
 </div>
 
-<section><h2>What the recorded attacks changed</h2>
+<section id="triage"><h2>Real attack or false alert? You decide</h2>
+<p>These four alerts come from the recordings. Read the log, make your call, then compare it with mine.</p>
+<div class="tabs" id="tabs" role="group" aria-label="Choose an alert"></div>
+<div class="case" id="case"><noscript>This part needs JavaScript. The same alerts are in tools/triage.json on GitHub.</noscript></div></section>
+
+<section class="pale"><h2>What the recorded attacks changed</h2>
 <p>The first version was perfect on logs I had generated myself. Recorded attacks showed where it only looked perfect.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Changes to the rules"><table><thead><tr><th scope="col">Detection</th><th scope="col">What went wrong</th><th scope="col">What I changed</th></tr></thead><tbody>
 <tr><th scope="row">Password spray</th><td>Windows often records no address for a failed login, so the alert pointed at nobody.</td><td>It names the computer when there is no address.</td></tr>
@@ -63,18 +74,18 @@ footer{background:var(--deep);color:#eef7f0;padding:clamp(3rem,6vw,5rem) var(--g
 <div class="scroll" tabindex="0" role="region" aria-label="Results before and after"><table class="score"><thead><tr><th scope="col">Caught, and false alerts</th><th scope="col">First version</th><th scope="col">Improved version</th></tr></thead><tbody id="score"></tbody></table></div>
 <p>The tuning score is flattering, because I changed the rules while looking at those recordings. The unseen score is the fair one.</p></section>
 
-<section class="pale"><h2>One full attack, step by step</h2>
+<section><h2>One full attack, step by step</h2>
 <p>I also generated a day of office logs, 27,013 events, with one attack hidden inside. All 18 rules found their part of it in Splunk with no false alerts. This attack is simulated. Open a step to see the search that found it. Times are hours and minutes from the first attack event.</p>
 <div class="steps">{{STEPS}}</div></section>
 
-<section><h2>What an analyst sees</h2><figure><img src="overview.png" width="1440" height="1390" loading="lazy" alt="Splunk dashboard with 18 findings from the simulated attack and the riskiest accounts and computers listed first"><figcaption>The overview in Splunk, on the simulated day. Scores add up for each account or computer, so the riskiest one comes first.</figcaption></figure></section>
+<section class="pale"><h2>What an analyst sees</h2><figure><img src="overview.png" width="1440" height="1390" loading="lazy" alt="Splunk dashboard with 18 findings from the simulated attack and the riskiest accounts and computers listed first"><figcaption>The overview in Splunk, on the simulated day. Scores add up for each account or computer, so the riskiest one comes first.</figcaption></figure></section>
 
-<section class="limits pale"><h2>What this does not prove</h2><ul>
+<section class="limits"><h2>What this does not prove</h2><ul>
 <li>A recording counts as caught when at least one rule gives a correct alert. It does not mean every step of the attack was found.</li>
 <li>False alerts are counted per rule and computer. If a rule is right about a computer once, extra alerts there are not counted. In the Olympic Destroyer recording, the LSASS rule also reported Procmon, a normal admin tool.</li>
 <li>Some recordings simulate what a malware family does, without the malware itself.</li>
 <li>The recordings come from test labs. They say little about how many false alerts a busy company would get.</li>
-<li>I have not changed the rules since the unseen test. The next gaps to close are file encryption, new drivers and file share activity.</li></ul></section>
+<li>I have not changed the rules since the unseen test. The next gaps to close are regsvr32, file encryption, new drivers and file share activity.</li></ul></section>
 </main>
 <footer><h2>Check the work yourself</h2><ul><li><a href="https://github.com/rajul97/splunk-siem-lab">Code and rules on GitHub</a></li><li><a href="https://github.com/rajul97/splunk-siem-lab/blob/main/docs/real_results.json">Full test results</a></li><li><a href="https://github.com/rajul97/splunk-siem-lab/blob/main/docs/incident_report.md">Incident report</a></li><li><a href="https://rajul97.github.io/">More of my projects</a></li></ul>
 <p>Attack recordings: <a href="https://github.com/splunk/attack_data">Splunk attack_data</a>, Apache 2.0 licence. This is a personal project and is not linked to Splunk.</p></footer>
@@ -92,4 +103,12 @@ document.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>board(b.dataset
 for(const[k,t]of[['unseen','20 unseen recordings'],['tuning','33 tuning recordings']]){const r=el('tr'),h=el('th','',t);h.scope='row';r.append(h);for(const v of[D.real.before[k],D.real.summary[k]])r.append(el('td','',`${v.caught} caught, ${v.false_alerts} false`));$('score').append(r)}
 narrow.onchange=()=>board(document.querySelector('[data-set][aria-pressed=true]').dataset.set);
 board('unseen');
+function logs(rows){const u=el('ul','log');for(const r of rows){const l=el('li'),c=el('code'),t=el('time','',r.time.slice(11));t.dateTime=r.time;l.append(t,el('span','',r.text));for(const[k,v]of Object.entries(r.log))c.append(el('span','',k.replace('.',', ')+': '+v.trim()));l.append(c);u.append(l)}return u}
+function alertCase(i,move){const c=D.triage[i],box=$('case'),p=el('div','pick'),bs=[true,false].map(v=>{const b=el('button','',v?'Real attack':'False alert');b.type='button';b.setAttribute('aria-pressed',false);b.onclick=()=>answer(v,b);return b});
+  document.querySelectorAll('#tabs button').forEach((b,n)=>b.setAttribute('aria-pressed',n===i));
+  const h=el('h3','',D.rules[c.rule].name);h.tabIndex=-1;p.append(el('p','','Your call?'),...bs);const out=el('div');box.replaceChildren(h,logs(c.alert),p,out);if(move)h.focus();
+  function answer(v,b){bs.forEach(x=>x.setAttribute('aria-pressed',x===b));const a=el('div','answer'),t=el('h3','',c.verdict);t.tabIndex=-1;
+    a.append(t,el('p',v===c.real?'good':'bad',v===c.real?'We agree about this alert.':'I read this alert differently.'),el('p','',c.why),logs(c.after),el('p','','What I would do next: '+c.next),el('p','','Recording: '+c.recording+'.'));
+    if(i+1<D.triage.length){const n=el('button','more','Next alert');n.type='button';n.onclick=()=>alertCase(i+1,true);a.append(n)}out.replaceChildren(a);t.focus()}}
+D.triage.forEach((c,i)=>{const b=el('button','',c.tab);b.type='button';b.onclick=()=>alertCase(i);$('tabs').append(b)});alertCase(0);
 </script></body></html>

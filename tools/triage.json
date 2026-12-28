@@ -1,0 +1,259 @@
+[
+ {
+  "tab": "Encoded PowerShell",
+  "rule": "SOC-004",
+  "recording": "REvil ransomware, infection",
+  "file": "malware/revil/inf1/windows-sysmon.log",
+  "alert": [
+   {
+    "time": "2021-06-02T07:56:05",
+    "event": 1,
+    "text": "The administrator starts a program from a temp folder.",
+    "log": {
+     "Image": "C:\\Temp\\test\\revil.exe",
+     "CommandLine": "revil.exe  -nolocal -nolan -path C:\\Temp\\test"
+    }
+   },
+   {
+    "time": "2021-06-02T07:56:06",
+    "event": 1,
+    "text": "One second later it starts PowerShell with a scrambled command.",
+    "log": {
+     "CommandLine": "powershell -e RwBlAHQALQBXAG0AaQBPAGIAagBlAGMAdAAgAFcAaQBuADMAMgBfAFMAaABhAGQAbwB3AGMAbwBwAHkAIAB8ACAARgBvAHIARQBhAGMAaAAtAE8AYgBqAGUAYwB0ACAAewAkAF8ALgBEAGUAbABlAHQAZQAoACkAOwB9AA==",
+     "ParentImage": "C:\\Temp\\test\\revil.exe"
+    }
+   }
+  ],
+  "real": true,
+  "verdict": "Real. This is ransomware removing the way back.",
+  "why": "The scrambled text is only Base64. Decoded, it says: Get-WmiObject Win32_Shadowcopy | ForEach-Object {$_.Delete();}. That deletes the Windows copies people use to recover files.",
+  "after": [
+   {
+    "time": "2021-06-02T08:43:35",
+    "event": 1,
+    "text": "The program is started again, this time without limits.",
+    "log": {
+     "Image": "C:\\Temp\\test\\revil.exe",
+     "CommandLine": "\"C:\\Temp\\test\\revil.exe\" "
+    }
+   },
+   {
+    "time": "2021-06-02T08:45:07",
+    "event": 11,
+    "text": "The first ransom note appears, 49 minutes after the alert.",
+    "log": {
+     "TargetFilename": "C:\\Users\\Administrator\\Downloads\\52e8n.html"
+    }
+   }
+  ],
+  "next": "Isolate the computer at once and leave it switched on. Collect the program and search every other computer for it. In this recording there were 49 minutes to act.",
+  "checks": [
+   {
+    "claim": "first ransom note",
+    "match": {
+     "EventID": 11,
+     "TargetFilename": "re:52e8n\\.html$"
+    },
+    "first": "2021-06-02T08:45:07"
+   }
+  ]
+ },
+ {
+  "tab": "New Domain Admin",
+  "rule": "SOC-006",
+  "recording": "Security log cleared by Atomic Red Team",
+  "file": "attack_techniques/T1070.001/atomic_red_team/windows-security.log",
+  "alert": [
+   {
+    "time": "2020-10-09T09:02:37",
+    "event": 4728,
+    "text": "ANONYMOUS LOGON adds Administrator to Domain Admins.",
+    "log": {
+     "Subject.Account Name": "ANONYMOUS LOGON",
+     "Member.Security ID": "ATTACKRANGE\\Administrator",
+     "Group.Group Name": "Domain Admins"
+    }
+   },
+   {
+    "time": "2020-10-09T09:02:37",
+    "event": 4720,
+    "text": "In the same second, the krbtgt account is created.",
+    "log": {
+     "Subject.Account Name": "ANONYMOUS LOGON",
+     "New Account.Account Name": "krbtgt"
+    }
+   }
+  ],
+  "real": false,
+  "verdict": "False alert. The domain was being created.",
+  "why": "It looks alarming: an anonymous user hands out the highest rights. But Windows creates krbtgt once, when a domain is born. All 15 group changes in this recording happen in that one second, so this is Windows filling its own groups.",
+  "after": [
+   {
+    "time": "2020-10-09T09:10:56",
+    "event": 1102,
+    "text": "Eight minutes later someone clears the security log. That is a separate alert, and it is real.",
+    "log": {
+     "Subject.Account Name": "Administrator"
+    }
+   }
+  ],
+  "next": "Confirm with the server team that a domain was built that day, note it and close this alert. Then open the next one, because the cleared log was an attack test.",
+  "checks": [
+   {
+    "claim": "15 group changes",
+    "match": {
+     "EventID": "re:^(4728|4732|4756)$"
+    },
+    "count": 15
+   },
+   {
+    "claim": "group changes in that second",
+    "match": {
+     "EventID": "re:^(4728|4732|4756)$",
+     "time": "2020-10-09T09:02:37"
+    },
+    "count": 15
+   },
+   {
+    "claim": "krbtgt created once",
+    "match": {
+     "EventID": 4720,
+     "New Account.Account Name": "krbtgt"
+    },
+    "count": 1
+   }
+  ]
+ },
+ {
+  "tab": "svchosts.exe reads LSASS",
+  "rule": "SOC-005",
+  "recording": "Chaos ransomware",
+  "file": "malware/chaos_ransomware/sysmon.log",
+  "alert": [
+   {
+    "time": "2023-01-11T14:21:12",
+    "event": 1,
+    "text": "A program starts from a downloads folder.",
+    "log": {
+     "Image": "C:\\Temp\\Downloads\\svchosts.exe",
+     "ParentImage": "C:\\Windows\\explorer.exe"
+    }
+   },
+   {
+    "time": "2023-01-11T14:21:16",
+    "event": 10,
+    "text": "It opens LSASS, the process that holds passwords, with permission to read its memory.",
+    "log": {
+     "SourceImage": "C:\\Temp\\Downloads\\svchosts.exe",
+     "TargetImage": "C:\\Windows\\system32\\lsass.exe",
+     "GrantedAccess": "0x1410"
+    }
+   }
+  ],
+  "real": true,
+  "verdict": "Real. Look at the last letter of the name.",
+  "why": "The Windows program is svchost.exe and it runs from System32. This one is svchosts.exe, in a downloads folder. I would not claim that passwords were stolen, though. It opened 29 programs with the same permission, so the log shows access and not theft.",
+  "after": [
+   {
+    "time": "2023-01-11T14:21:16",
+    "event": 11,
+    "text": "It copies itself into the user's profile.",
+    "log": {
+     "Image": "C:\\Temp\\Downloads\\svchosts.exe",
+     "TargetFilename": "C:\\Users\\Administrator\\AppData\\Roaming\\svchosts.exe"
+    }
+   },
+   {
+    "time": "2023-01-11T14:21:19",
+    "event": 11,
+    "text": "A ransom note lands on the desktop.",
+    "log": {
+     "TargetFilename": "C:\\Users\\Administrator\\Desktop\\read_it.txt"
+    }
+   },
+   {
+    "time": "2023-01-11T14:21:24",
+    "event": 1,
+    "text": "It deletes the backup copies, 12 seconds after it started.",
+    "log": {
+     "CommandLine": "vssadmin  delete shadows /all /quiet "
+    }
+   }
+  ],
+  "next": "Isolate the computer at once. Twelve seconds is too fast for a person, so when an unknown program outside the Windows folders reads LSASS, isolation should be automatic. Reset the administrator password in case it was read.",
+  "checks": [
+   {
+    "claim": "29 programs opened",
+    "match": {
+     "EventID": 10,
+     "SourceImage": "C:\\Temp\\Downloads\\svchosts.exe",
+     "GrantedAccess": "0x1410"
+    },
+    "distinct": "TargetImage",
+    "count": 29
+   }
+  ]
+ },
+ {
+  "tab": "Task Manager reads LSASS",
+  "rule": "SOC-005",
+  "recording": "Qakbot",
+  "file": "malware/qakbot/sysmon.log",
+  "alert": [
+   {
+    "time": "2022-10-17T09:09:20",
+    "event": 1,
+    "text": "The administrator opens Task Manager.",
+    "log": {
+     "Image": "C:\\Windows\\System32\\Taskmgr.exe",
+     "ParentImage": "C:\\Windows\\explorer.exe"
+    }
+   },
+   {
+    "time": "2022-10-17T09:09:20",
+    "event": 10,
+    "text": "It opens LSASS with permission to read its memory.",
+    "log": {
+     "SourceImage": "C:\\Windows\\system32\\taskmgr.exe",
+     "TargetImage": "C:\\Windows\\system32\\lsass.exe",
+     "GrantedAccess": "0x1410"
+    }
+   }
+  ],
+  "real": false,
+  "verdict": "False alert, but do not close the case.",
+  "why": "This is the real Task Manager, in its normal folder, and it opens every running program to list it. An attacker can also use it to dump LSASS, so I looked for a dump file and found none. Then I looked at what else happened on this computer.",
+  "after": [
+   {
+    "time": "2022-10-17T09:09:07",
+    "event": 1,
+    "text": "13 seconds before the alert, a calculator on drive D: starts regsvr32 with an unknown file.",
+    "log": {
+     "Image": "C:\\Windows\\SysWOW64\\regsvr32.exe",
+     "CommandLine": "C:\\Windows\\SysWOW64\\regsvr32.exe 7533.dll",
+     "ParentImage": "D:\\calc.exe"
+    }
+   },
+   {
+    "time": "2022-10-17T09:09:42",
+    "event": 1,
+    "text": "regsvr32 then starts a second copy of Explorer. Qakbot is known for hiding there.",
+    "log": {
+     "Image": "C:\\Windows\\SysWOW64\\explorer.exe",
+     "ParentImage": "C:\\Windows\\SysWOW64\\regsvr32.exe"
+    }
+   }
+  ],
+  "next": "Isolate the computer. This is Qakbot, and none of my rules caught it. A wrong alert led to the right computer. The missing rule is one for regsvr32 started by an unusual program.",
+  "checks": [
+   {
+    "claim": "no dump file",
+    "match": {
+     "EventID": 11,
+     "TargetFilename": "re:\\.dmp$"
+    },
+    "count": 0
+   }
+  ]
+ }
+]
