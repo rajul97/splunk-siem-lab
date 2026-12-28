@@ -61,7 +61,8 @@ def from_xml(event, add):
 def sysmon(code, ts, host, d, add):
     if code == 1:
         add("sysmon", ts, EventCode=1, user=d.get("User", ""), dest_host=host, parent_image=base(d.get("ParentImage", "")),
-            image=base(d.get("Image", "")), command_line=d.get("CommandLine", ""))
+            image=base(d.get("Image", "")), image_path=slashes(d.get("Image", "")),
+            parent_path=slashes(d.get("ParentImage", "")), command_line=d.get("CommandLine", ""))
     elif code == 10:
         add("sysmon", ts, EventCode=10, user=d.get("SourceUser", ""), dest_host=host, source_image=base(d["SourceImage"]),
             source_path=slashes(d["SourceImage"]), target_image=base(d["TargetImage"]), granted_access=d["GrantedAccess"].lower())

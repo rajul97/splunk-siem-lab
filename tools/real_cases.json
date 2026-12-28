@@ -12,6 +12,16 @@
    "recordings": 20,
    "caught": 11,
    "false_alerts": 1
+  },
+  "tuning_with_added": {
+   "recordings": 33,
+   "caught": 29,
+   "false_alerts": 1
+  },
+  "unseen_with_added": {
+   "recordings": 20,
+   "caught": 13,
+   "false_alerts": 1
   }
  },
  "before": {
@@ -708,7 +718,15 @@
     "malware/qakbot/sysmon.log"
    ],
    "real": {},
-   "note": "No rule covers what it did here. The false alert is Task Manager opening LSASS memory."
+   "note": "No rule covers what it did here. The false alert is Task Manager opening LSASS memory.",
+   "added": {
+    "SOC-019": [
+     "win-dc-ctus-attack-range-801.attackrange.local"
+    ],
+    "SOC-020": [
+     "win-dc-ctus-attack-range-801.attackrange.local"
+    ]
+   }
   },
   {
    "set": "unseen",
@@ -717,7 +735,15 @@
     "malware/qakbot/qbot2/sysmon.log"
    ],
    "real": {},
-   "note": "regsvr32 runs the malware. No rule covers regsvr32."
+   "note": "regsvr32 runs the malware. No rule covers regsvr32.",
+   "added": {
+    "SOC-019": [
+     "win-dc-ctus-attack-range-188.attackrange.local"
+    ],
+    "SOC-020": [
+     "win-dc-ctus-attack-range-188.attackrange.local"
+    ]
+   }
   },
   {
    "set": "unseen",
@@ -740,6 +766,215 @@
    ],
    "real": {},
    "note": "The task shows up only as a schtasks command. The rule reads task events."
+  },
+  {
+   "set": "fresh",
+   "name": "Agent Tesla, FTP",
+   "files": [
+    "malware/agent_tesla/agent_tesla_ftp/sysmon.log"
+   ],
+   "real": {},
+   "note": ""
+  },
+  {
+   "set": "fresh",
+   "name": "Agent Tesla, email",
+   "files": [
+    "malware/agent_tesla/agent_tesla_smtp/sysmon.log"
+   ],
+   "real": {},
+   "note": ""
+  },
+  {
+   "set": "fresh",
+   "name": "Agent Tesla, Tor",
+   "files": [
+    "malware/agent_tesla/agent_tesla_tor_dns_query/sysmon.log"
+   ],
+   "real": {},
+   "note": ""
+  },
+  {
+   "set": "fresh",
+   "name": "Brute Ratel, token copy",
+   "files": [
+    "malware/brute_ratel/brute_duplicate_token/sysmon.log"
+   ],
+   "real": {},
+   "note": ""
+  },
+  {
+   "set": "fresh",
+   "name": "Brute Ratel, disk image",
+   "files": [
+    "malware/brute_ratel/iso_version_dll_campaign/sysmon.log"
+   ],
+   "real": {},
+   "note": ""
+  },
+  {
+   "set": "fresh",
+   "name": "Brute Ratel, service deletion",
+   "files": [
+    "malware/brute_ratel/service_deletion/sysmon.log"
+   ],
+   "real": {},
+   "note": ""
+  },
+  {
+   "set": "fresh",
+   "name": "DCRat, delayed start",
+   "files": [
+    "malware/dcrat/dcrat_delay_execution/sysmon.log"
+   ],
+   "real": {},
+   "note": ""
+  },
+  {
+   "set": "fresh",
+   "name": "DCRat, opens a web address",
+   "files": [
+    "malware/dcrat/dcrat_explorer_url/sysmon.log"
+   ],
+   "real": {},
+   "note": ""
+  },
+  {
+   "set": "fresh",
+   "name": "DCRat, fork bomb",
+   "files": [
+    "malware/dcrat/dcrat_forkbomb/sysmon.log"
+   ],
+   "real": {},
+   "note": ""
+  },
+  {
+   "set": "fresh",
+   "name": "DCRat, restart and log off",
+   "files": [
+    "malware/dcrat/reboot_logoff_commandline/sysmon.log"
+   ],
+   "real": {},
+   "note": ""
+  },
+  {
+   "set": "fresh",
+   "name": "DCRat, shutdown",
+   "files": [
+    "malware/dcrat/shutdown_commandline/sysmon.log"
+   ],
+   "real": {},
+   "note": ""
+  },
+  {
+   "set": "fresh",
+   "name": "DoubleZero wiper",
+   "files": [
+    "malware/doublezero_wiper/sysmon.log"
+   ],
+   "real": {},
+   "note": ""
+  },
+  {
+   "set": "fresh",
+   "name": "FIN7 JSSLoader",
+   "files": [
+    "malware/fin7/jssloader/sysmon.log"
+   ],
+   "real": {},
+   "note": ""
+  },
+  {
+   "set": "fresh",
+   "name": "IcedID, command options",
+   "files": [
+    "malware/icedid/cmd_carry_str_param/sysmon.log"
+   ],
+   "real": {},
+   "note": ""
+  },
+  {
+   "set": "fresh",
+   "name": "IcedID, antivirus disabled",
+   "files": [
+    "malware/icedid/disable_av/sysmon.log",
+    "malware/icedid/disable_av/sysmon2.log"
+   ],
+   "real": {},
+   "note": ""
+  },
+  {
+   "set": "fresh",
+   "name": "IcedID, tasks disabled",
+   "files": [
+    "malware/icedid/disable_schtask/sysmon.log"
+   ],
+   "real": {},
+   "note": ""
+  },
+  {
+   "set": "fresh",
+   "name": "Industroyer2",
+   "files": [
+    "malware/industroyer2/sysmon.log"
+   ],
+   "real": {},
+   "note": ""
+  },
+  {
+   "set": "fresh",
+   "name": "RedLine, registry changes",
+   "files": [
+    "malware/redline/modify_registry/sysmon.log"
+   ],
+   "real": {},
+   "note": ""
+  },
+  {
+   "set": "fresh",
+   "name": "Remcos",
+   "files": [
+    "malware/remcos/remcos/windows-sysmon.log"
+   ],
+   "real": {},
+   "note": ""
+  },
+  {
+   "set": "fresh",
+   "name": "Remcos agent",
+   "files": [
+    "malware/remcos/remcos_agent/sysmon.log",
+    "malware/remcos/remcos_agent/sysmon_wav.log"
+   ],
+   "real": {},
+   "note": ""
+  },
+  {
+   "set": "fresh",
+   "name": "Remcos, DynamicWrapperX",
+   "files": [
+    "malware/remcos/remcos_dynwrapx/sysmon_dynwraper.log"
+   ],
+   "real": {},
+   "note": ""
+  },
+  {
+   "set": "fresh",
+   "name": "Remcos, registry",
+   "files": [
+    "malware/remcos/remcos_registry/sysmon.log"
+   ],
+   "real": {},
+   "note": ""
+  },
+  {
+   "set": "fresh",
+   "name": "Vilsel",
+   "files": [
+    "malware/vilsel/sysmon.log"
+   ],
+   "real": {},
+   "note": ""
   }
  ],
  "sha256": {
@@ -800,6 +1035,32 @@
   "malware/ryuk/windows-sysmon.log": "2311ff4c481acdfc6a96ce77fd15abe47e4830b16a183384ce0c9841f8285bfa",
   "malware/snakemalware/snake-service-windows-system.log": "ad7a4a4d05a7bce28fb6e8df902bff1920ed3867a6dc5545c1acb2f9f1da28dc",
   "malware/trickbot/exe_smbshare/windows-security.log": "ddc5340cff37c6da2d306e3a7c366c721ac0d1a057d36025fbd2d1aa7fa33066",
-  "malware/winter-vivern/scheduledtask/sysmon.log": "06df0ee0273af3cb01cc84c550b95a62260d5eb82820554a16d6efc9619cca95"
- }
+  "malware/winter-vivern/scheduledtask/sysmon.log": "06df0ee0273af3cb01cc84c550b95a62260d5eb82820554a16d6efc9619cca95",
+  "malware/agent_tesla/agent_tesla_ftp/sysmon.log": "e34b4663372fc5456336052615813f0d0bdb2572d7eed9a326acec45c186c016",
+  "malware/agent_tesla/agent_tesla_smtp/sysmon.log": "5406650ca0739861eecf0db74077c3bfeb7d499bae51e199c62d7e220a7af748",
+  "malware/agent_tesla/agent_tesla_tor_dns_query/sysmon.log": "3e8d05ee3bfd620dc1e869b01b64c5891610b3eda276cee2ccf063ad39b58e65",
+  "malware/brute_ratel/brute_duplicate_token/sysmon.log": "9b3b95129e5798f2f5d77fdb316ea3f1d19298d29ba6c7ada245a6512ccb2d17",
+  "malware/brute_ratel/iso_version_dll_campaign/sysmon.log": "aababed8e915afbf9096a289a219eae99a93512c67a7f79b1fe8cc0f26036774",
+  "malware/brute_ratel/service_deletion/sysmon.log": "fc347ede68b78146b004acc3a57ecfadd5c39c734e46f21084a57e6658fcb4a5",
+  "malware/dcrat/dcrat_delay_execution/sysmon.log": "5b0ef47a054421cfb1628485f145640362ed51ff85754abea13a75966689e54f",
+  "malware/dcrat/dcrat_explorer_url/sysmon.log": "02eec874b06c904709f5669c17615c959063f7dc19e08c889fc8c16b1ba6c87c",
+  "malware/dcrat/dcrat_forkbomb/sysmon.log": "543b74c462d6d220a723b07009c4061611e3fef5154bbdff626840564f7b54e3",
+  "malware/dcrat/reboot_logoff_commandline/sysmon.log": "377a501b575ba98a9d5959f570576ddf1eea8e2725cb95577effcc4413af3a53",
+  "malware/dcrat/shutdown_commandline/sysmon.log": "0b32f27661d9b1a972c60a4fe82a5b4a041f49c2a8ac4219e06c9af759d4ce6b",
+  "malware/doublezero_wiper/sysmon.log": "1bd8899303f5fca2f3d99f310ee27e0e670d89a5643c06805558353c3190b522",
+  "malware/fin7/jssloader/sysmon.log": "dacc47da19116c59d66ab0218eb8eab10d8fc591b59731d70ba42cd53271fb6a",
+  "malware/icedid/cmd_carry_str_param/sysmon.log": "6cec51c32bef2dc0eca57ca619a2e7017c43dcad88658adb588dedf5676abbbb",
+  "malware/icedid/disable_av/sysmon.log": "d8e2fc3f16d1015d232f15d76f3e3c9120b7dc1cd37e78086af92754b1776c94",
+  "malware/icedid/disable_av/sysmon2.log": "224a2fc0e679ec13997f3659e5caf818a244374f80d2872989677c4046b17fe3",
+  "malware/icedid/disable_schtask/sysmon.log": "a28ab23ca1324aaa4083f1d438015e70899f22c0cd0ef1863551db7e75ad1eae",
+  "malware/industroyer2/sysmon.log": "55368573e681f2e980f93ccd22d10a6e437f89854b3f6bddbae8992bd37b6c98",
+  "malware/redline/modify_registry/sysmon.log": "91fa46d649011ce4ff9d814eec5bcee0f90da878d0967dce7d915b784f53d51a",
+  "malware/remcos/remcos/windows-sysmon.log": "89cdffee4d988a574e15af98bcbb36f5c099c71ea6be536b6cab9d54616e6982",
+  "malware/remcos/remcos_agent/sysmon.log": "c3b2d9060a09b5fd4dc042703d576e6bfacf5b6410caba44f61cf1bb8ee8b1ce",
+  "malware/remcos/remcos_agent/sysmon_wav.log": "a13f5ed6e66860b0d841af9490717c1523b01dd424dd275b1b37b00c1731a816",
+  "malware/remcos/remcos_dynwrapx/sysmon_dynwraper.log": "36c4ba6a10f1517631d4057f7167bf34d3d39ab98fe78032c0d0463805dafd11",
+  "malware/remcos/remcos_registry/sysmon.log": "4f53878e127ff41f2a5eaff512eeaf3ccfd5baf377a4e9ca861abe6668a01b31",
+  "malware/vilsel/sysmon.log": "29f318a716934ee6fbf71f4970652a282f8fc00c2a3fc8c3f5c315206e333e79"
+ },
+ "fresh_choice": "Every Windows Sysmon recording of 1 to 30 MB from a malware family this lab had not used. Chosen by file name and size, and committed with the rules before any of them was opened."
 }

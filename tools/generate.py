@@ -29,6 +29,7 @@ EXPECTED = {
     "SOC-010": ["m.khan"], "SOC-011": ["198.51.100.90"], "SOC-012": [VICTIM_IP],
     "SOC-013": ["10.0.2.5"], "SOC-014": [VICTIM_IP], "SOC-015": [VICTIM_IP],
     "SOC-016": ["198.51.100.61"], "SOC-017": ["m.khan"], "SOC-018": ["SRV-05"],
+    "SOC-019": ["WS-021"], "SOC-020": ["WS-021"],
 }
 
 
@@ -115,6 +116,12 @@ def generate(seed=7, now=None):
         source_image="MsMpEng.exe",
         source_path="C:/ProgramData/Microsoft/Windows Defender/Platform/4.18/MsMpEng.exe",
         target_image="lsass.exe", granted_access="0x1410")
+    add("sysmon", any_time(), EventCode=1, user="SYSTEM", dest_host="SRV-03", parent_image="services.exe",
+        parent_path="C:/Windows/System32/services.exe", image="agent.exe", image_path="E:/Backup/agent.exe",
+        command_line="E:/Backup/agent.exe --nightly")  # approved program on a second drive
+    add("sysmon", any_time(), EventCode=1, user="SYSTEM", dest_host="WS-012", parent_image="msiexec.exe",
+        parent_path="C:/Windows/System32/msiexec.exe", image="regsvr32.exe", image_path="C:/Windows/System32/regsvr32.exe",
+        command_line="regsvr32.exe /s C:/Program Files/Viewer/viewer.ocx")  # an installer registers its own file
     for i in range(3):
         add("windows", any_time(), EventCode=4769, user="d.price", src_ip="10.0.1.4", dest_host="SRV-01",
             service_name=f"svc_old{i}", ticket_encryption="0x17")
@@ -181,6 +188,13 @@ def generate(seed=7, now=None):
         add("web", b + i * 6, src_ip="198.51.100.61", dest_host="lnx-web01", method="GET",
             uri=r.choice(["/products?id=1' OR '1'='1", "/products?id=1 UNION SELECT user,pass FROM users",
                           "/download?file=../../../../etc/passwd"]), status=r.choice([200, 403, 500]))
+    b = any_time()  # 10. separate: a user opens a program from a USB stick, which loads an unknown file
+    user = USERS[20]
+    add("sysmon", b, EventCode=1, user=user, dest_host=HOST_OF[user], parent_image="explorer.exe",
+        parent_path="C:/Windows/explorer.exe", image="photos.exe", image_path="F:/photos.exe", command_line="F:/photos.exe")
+    add("sysmon", b + 4, EventCode=1, user=user, dest_host=HOST_OF[user], parent_image="photos.exe",
+        parent_path="F:/photos.exe", image="regsvr32.exe", image_path="C:/Windows/System32/regsvr32.exe",
+        command_line="regsvr32.exe /s album.dll")
     for rows in logs.values():
         rows.sort(key=lambda e: e["ts"])
     return logs

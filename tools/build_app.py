@@ -34,7 +34,7 @@ is_visible = 1
 label = SOC SIEM Lab
 [launcher]
 author = SOC SIEM Lab
-description = 18 detections, alerts and dashboards on simulated attack data
+description = 20 detections, alerts and dashboards on simulated attack data
 version = 1.0.0
 [package]
 id = soc_siem

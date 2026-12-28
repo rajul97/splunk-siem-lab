@@ -5,7 +5,9 @@
   python tools/test_real.py --splunk        run the real searches inside the local Splunk and save the results
 
 "tuning" recordings were used to improve the detections. "unseen" malware recordings were opened only
-after the detections were committed, and the detections were not changed afterwards.
+after the first 18 detections were committed, and those 18 were not changed afterwards.
+Two detections were added later because of what the unseen set missed. Their gain on it is reported separately.
+"fresh" malware recordings were chosen by file name and size, and opened only after all 20 detections were committed.
 """
 import argparse
 import base64
@@ -31,6 +33,7 @@ CACHE = ROOT / "results" / "attack_data"
 CASES = json.loads((Path(__file__).parent / "real_cases.json").read_text(encoding="utf-8"))
 SOURCE = f"https://media.githubusercontent.com/media/splunk/attack_data/{CASES['commit']}/datasets/"
 INDEX = "soc_real"
+LOCKED = {r["id"] for r in RULES if "added" not in r}  # the detections the unseen test was run on
 
 
 def fetch(item):
@@ -56,8 +59,9 @@ def load(path):
 
 
 def label(path):
-    """The Splunk source name. It includes the checksum, so another copy of a file is never mixed in."""
-    return f"{path}#{CASES['sha256'][path][:8]}"
+    """The Splunk source name. It includes the checksum, so another copy of a file is never mixed in.
+    v2: program paths were added to the fields, so recordings loaded by the older version are not reused."""
+    return f"{path}#{CASES['sha256'][path][:8]}v2"
 
 
 def offline(path):
@@ -65,9 +69,10 @@ def offline(path):
     return path, sum(map(len, logs.values())), {r["id"]: sorted(r["fn"](logs)) for r in RULES}
 
 
-def score(case, found):
+def score(case, found, added=False):
     """Compare what fired with the attack evidence found separately in the raw logs."""
-    real = {(rule, e) for rule, names in case["real"].items() for e in names}
+    known = {**case["real"], **(case.get("added", {}) if added else {})}
+    real = {(rule, e) for rule, names in known.items() for e in names}
     got = {(rule, e) for rule, names in found.items() for e in names}
     need = {(case["rule"], e) for e in case["real"].get(case["rule"], [])} if "rule" in case else real
     return {"name": case["name"], "set": case["set"], "caught": bool(need & got) and (need <= got or "rule" not in case),
@@ -161,7 +166,7 @@ def in_splunk(paths, url, user):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--set", choices=("tuning", "unseen", "all"), default="all")
+    p.add_argument("--set", choices=("tuning", "unseen", "fresh", "all"), default="all")
     p.add_argument("--splunk", action="store_true")
     p.add_argument("--url", default="https://127.0.0.1:8089")
     p.add_argument("--user", default="admin")
@@ -188,13 +193,17 @@ def main():
         for f in c["files"]:
             for rule, names in found[f].items():
                 merged.setdefault(rule, set()).update(names)
-        row = score(c, merged)
-        row["evidence"] = [{"rule": rule, "entity": entity, "details": texts, "correct": [rule, entity] in row["correct"]}
+        row = score(c, merged if c["set"] == "fresh" else {k: v for k, v in merged.items() if k in LOCKED})
+        if c["set"] != "fresh":
+            both = score(c, merged, added=True)
+            row["with_added"] = {k: both[k] for k in ("caught", "correct", "false_alerts")}
+        row["evidence"] = [{"rule": rule, "entity": entity, "details": texts, "correct": [rule, entity] in row.get("with_added", row)["correct"]}
                            for (path, rule, entity), texts in sorted(detail.items()) if path in c["files"]]
         results.append(row)
     summary = {}
-    for name in ("tuning", "unseen"):
-        rows = [r for r in results if r["set"] == name]
+    for name in ("tuning", "unseen", "fresh", "tuning_with_added", "unseen_with_added"):
+        base, _, plus = name.partition("_")
+        rows = [r["with_added"] if plus else r for r in results if r["set"] == base]
         if rows:
             summary[name] = {"recordings": len(rows), "caught": sum(r["caught"] for r in rows),
                              "false_alerts": sum(len(r["false_alerts"]) for r in rows)}

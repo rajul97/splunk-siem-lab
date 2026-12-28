@@ -7,3 +7,4 @@ lsass_reader,C:/ProgramData/Microsoft/Windows Defender/Platform/*/MsMpEng.exe,Mi
 lsass_reader,C:/Windows/System32/wbem/WmiPrvSE.exe,Windows management service
 lsass_reader,C:/Windows/System32/csrss.exe,Windows session process
 lsass_reader,C:/Windows/System32/wininit.exe,Windows start-up process
+other_drive_program,E:/Backup/agent.exe,Approved backup agent

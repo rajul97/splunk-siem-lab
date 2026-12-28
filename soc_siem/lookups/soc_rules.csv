@@ -17,3 +17,5 @@ SOC-015,Beaconing to an external address,high,40,T1071.001,Command and Control,B
 SOC-016,Web injection or path traversal,high,40,T1190,Initial Access,Block the source IP and check whether any request returned data.
 SOC-017,One account logging in to many hosts,high,40,T1021.002,Lateral Movement,Disable the account and check each host it reached.
 SOC-018,Backup or shadow copy deletion,critical,60,T1490,Impact,Isolate the host at once: this often comes just before ransomware encryption.
+SOC-019,Program run from another drive,medium,20,T1204.002,Execution,"Find out whether the drive is a USB stick or an opened disk image, then check what the program started."
+SOC-020,Suspicious use of regsvr32,high,40,T1218.010,Stealth,"Isolate the host, collect the file regsvr32 loaded and check what it started next."

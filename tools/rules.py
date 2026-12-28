@@ -1,4 +1,4 @@
-"""The 18 detections. Each has the SPL that Splunk runs and a Python twin used for offline tests.
+"""The detections: 18 locked before the unseen test, and 2 added after it. Each has the SPL that Splunk runs and a Python twin used for offline tests.
 
 Every SPL search returns: _time, entity (who or what to investigate) and detail.
 """
@@ -17,6 +17,7 @@ ALLOW = [  # kind, value, reason
     ("lsass_reader", "C:/Windows/System32/wbem/WmiPrvSE.exe", "Windows management service"),
     ("lsass_reader", "C:/Windows/System32/csrss.exe", "Windows session process"),
     ("lsass_reader", "C:/Windows/System32/wininit.exe", "Windows start-up process"),
+    ("other_drive_program", "E:/Backup/agent.exe", "Approved backup agent"),
 ]
 ALLOWED = defaultdict(set)
 for _k, _v, _ in ALLOW:
@@ -192,6 +193,33 @@ def r018(l):
     return {e["dest_host"] for e in l["sysmon"] if e["EventCode"] == 1 and re.search(NO_RECOVERY, e["command_line"])}
 
 
+
+OTHER_DRIVE = r"(?i)^[abd-z]:/"
+LOADERS = ("rundll32.exe", "regsvr32.exe", "mshta.exe", "wscript.exe", "cscript.exe")
+OTHER_DRIVE_FILE = r"(?i)(^|[^\w/-])[abd-z]:\W"
+
+
+def r019(l):
+    """A program on a drive other than C:, or a Windows loader opening a file there."""
+    return {e["dest_host"] for e in l["sysmon"] if e["EventCode"] == 1
+            and (re.search(OTHER_DRIVE, e.get("image_path", ""))
+                 or (e["image"].lower() in LOADERS and re.search(OTHER_DRIVE_FILE, e["command_line"])))
+            and not allowed("other_drive_program", e.get("image_path", ""))}
+
+
+REMOTE_OR_USER_FILE = r"(?i)(scrobj\.dll|https?:|\W(temp|appdata|downloads|public|programdata)\W)"
+USUAL_FILE = r"(?i)\.(dll|ocx|ax|acm|cpl|drv|tsp)\b"
+HAS_FILE = r"(?i)regsvr32(\.exe)?\W*\s.*\w\.\w"
+
+
+def r020(l):
+    """regsvr32 started by a program outside the normal folders, or given a remote, user-folder or oddly named file."""
+    return {e["dest_host"] for e in l["sysmon"] if e["EventCode"] == 1 and e["image"].lower() == "regsvr32.exe"
+            and ((e.get("parent_path") and not re.search(NORMAL_PATH, e["parent_path"]))
+                 or re.search(REMOTE_OR_USER_FILE, e["command_line"])
+                 or (re.search(HAS_FILE, e["command_line"]) and not re.search(USUAL_FILE, e["command_line"])))}
+
+
 END = " | table _time entity detail"
 RULES = [
     dict(id="SOC-001", name="Brute force on one account", sev="medium", mitre="T1110.001", tactic="Credential Access", fn=r001,
@@ -248,6 +276,12 @@ RULES = [
     dict(id="SOC-018", name="Backup or shadow copy deletion", sev="critical", mitre="T1490", tactic="Impact", fn=r018,
          action="Isolate the host at once: this often comes just before ransomware encryption.",
          spl=f'`soc(sysmon)` EventCode=1 | regex command_line="{NO_RECOVERY}" | eval entity=dest_host, detail=user." ran ".command_line'),
+    dict(id="SOC-019", name="Program run from another drive", sev="medium", mitre="T1204.002", tactic="Execution", fn=r019, added="2026-12-28",
+         action="Find out whether the drive is a USB stick or an opened disk image, then check what the program started.",
+         spl=f'`soc(sysmon)` EventCode=1 | eval program=coalesce(image_path,"") | where match(program,"{OTHER_DRIVE}") OR (lower(image) IN ({",".join(f'"{x}"' for x in LOADERS)}) AND match(command_line,"{OTHER_DRIVE_FILE}")) | `drop_allowed(other_drive_program,program)` | eval entity=dest_host, detail=user." ran ".command_line." from ".parent_image'),
+    dict(id="SOC-020", name="Suspicious use of regsvr32", sev="high", mitre="T1218.010", tactic="Stealth", fn=r020, added="2026-12-28",
+         action="Isolate the host, collect the file regsvr32 loaded and check what it started next.",
+         spl=f'`soc(sysmon)` EventCode=1 image="regsvr32.exe" | eval parent=coalesce(parent_path,"") | where (parent!="" AND NOT match(parent,"{NORMAL_PATH}")) OR match(command_line,"{REMOTE_OR_USER_FILE}") OR (match(command_line,"{HAS_FILE}") AND NOT match(command_line,"{USUAL_FILE}")) | eval entity=dest_host, detail=parent_image." started ".command_line'),
 ]
 for _r in RULES:
     _r["spl"] += END
