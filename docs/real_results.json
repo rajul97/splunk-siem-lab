@@ -1223,7 +1223,7 @@
      "win-dc-ctus-attack-range-801.attackrange.local"
     ]
    ],
-   "note": "No rule covers what it did here. The false alert is Task Manager opening LSASS memory.",
+   "note": "None of the first 18 rules covers what it did here. The false alert is Task Manager opening LSASS memory.",
    "evidence": [
     {
      "rule": "SOC-005",
@@ -1241,7 +1241,7 @@
    "caught": false,
    "correct": [],
    "false_alerts": [],
-   "note": "regsvr32 runs the malware. No rule covers regsvr32.",
+   "note": "regsvr32 runs the malware. None of the first 18 rules covers regsvr32.",
    "evidence": []
   },
   {

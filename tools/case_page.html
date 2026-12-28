@@ -51,7 +51,7 @@ footer{background:var(--deep);color:#eef7f0;padding:clamp(3rem,6vw,5rem) var(--g
 <header><a href="https://rajul97.github.io/">Rajul Gupta</a></header>
 <main>
 <div class="open"><h1>My Splunk rules caught 11 of 20 malware recordings they had never seen</h1>
-<p>I wrote 18 detections, improved them on 33 recorded attacks, then locked them. Only after that did I open 20 recordings of ransomware, trojans and wipers. Choose a name to see what fired, or why nothing did.</p></div>
+<p>I wrote 18 detections, improved them on 33 recorded attacks and locked them. Then I opened 20 recordings of ransomware, trojans and wipers. Choose a name to see what fired, or why nothing did.</p></div>
 <div class="board" id="board">
 <div class="sets" role="group" aria-label="Choose which recordings to show"><button type="button" data-set="unseen" aria-pressed="true">20 unseen malware recordings</button><button type="button" data-set="tuning" aria-pressed="false">33 recordings used for tuning</button></div>
 <ul class="names" id="names"></ul>
@@ -64,7 +64,7 @@ footer{background:var(--deep);color:#eef7f0;padding:clamp(3rem,6vw,5rem) var(--g
 <div class="case" id="case"><noscript>This part needs JavaScript. The same alerts are in tools/triage.json on GitHub.</noscript></div></section>
 
 <section class="pale"><h2>What the recorded attacks changed</h2>
-<p>The first version was perfect on logs I had generated myself. Recorded attacks showed where it only looked perfect.</p>
+<p>The first version was perfect on logs I had generated myself. Recorded attacks showed these problems.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Changes to the rules"><table><thead><tr><th scope="col">Detection</th><th scope="col">What went wrong</th><th scope="col">What I changed</th></tr></thead><tbody>
 <tr><th scope="row">Password spray</th><td>Windows often records no address for a failed login, so the alert pointed at nobody.</td><td>It names the computer when there is no address.</td></tr>
 <tr><th scope="row">Reading passwords from LSASS</th><td>It knew four access codes. It also raised an alert for a normal Windows service.</td><td>It checks the permission to read memory, which covers every code, and skips approved programs by full path.</td></tr>
@@ -73,13 +73,13 @@ footer{background:var(--deep);color:#eef7f0;padding:clamp(3rem,6vw,5rem) var(--g
 <tr><th scope="row">Backup deletion</th><td>It missed shadow copies deleted with WMIC.</td><td>It covers WMIC and PowerShell too, and more wbadmin commands.</td></tr>
 </tbody></table></div>
 <div class="scroll" tabindex="0" role="region" aria-label="Results before and after"><table class="score"><thead><tr><th scope="col">Caught, and false alerts</th><th scope="col">First version</th><th scope="col">Improved version</th></tr></thead><tbody id="score"></tbody></table></div>
-<p>The tuning score is flattering, because I changed the rules while looking at those recordings. The unseen score is the fair one.</p></section>
+<p>The tuning score is flattering, because I changed the rules while looking at those recordings. Trust the unseen score instead.</p></section>
 
 <section id="added"><h2>Then I added two rules and tested again</h2>
-<p>Both Qakbot recordings got past my first 18 rules in the same way: a program on drive D: started regsvr32. I wrote one rule for each half of that. The idea for the drive rule came from a comment on my post about this lab.</p>
+<p>Both Qakbot recordings got past my first 18 rules in the same way: a program on drive D: started regsvr32. I wrote one rule for the drive and one for regsvr32. The idea for the drive rule came from a comment on my post about this lab.</p>
 <p>Catching Qakbot after reading its logs proves little. So I picked 23 recordings from malware families this lab had never used, locked the new rules, and only then opened the recordings.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Results with the two new rules"><table class="score"><thead><tr><th scope="col">Caught, and false alerts</th><th scope="col">First 18 rules</th><th scope="col">With the 2 new rules</th></tr></thead><tbody>{{ADDED}}</tbody></table></div>
-<p>The new rules caught two recordings the others missed and added no false alerts. Still, 20 of the 23 got through. Most of them start a program from an ordinary folder on C:, or change Defender settings, and I have no rule for either.</p>
+<p>The new rules caught two recordings the others missed and added no false alerts. The other 20 of the 23 got through. Most of them start a program from an ordinary folder on C: or change Defender settings, and I have no rule for either.</p>
 <p>{{WHERE}}</p>
 <details class="freshlist"><summary><time>All 23</time><span>See every fresh recording and why it was missed</span></summary><div class="scroll" tabindex="0" role="region" aria-label="The 23 fresh recordings"><table><thead><tr><th scope="col">Recording</th><th scope="col">Result</th><th scope="col">What the log shows</th></tr></thead><tbody>{{FRESH}}</tbody></table></div></details></section>
 
@@ -90,7 +90,7 @@ footer{background:var(--deep);color:#eef7f0;padding:clamp(3rem,6vw,5rem) var(--g
 <section><h2>What an analyst sees</h2><figure><img src="overview.png" width="1440" height="1390" loading="lazy" alt="Splunk dashboard with 18 findings from the simulated attack and the riskiest accounts and computers listed first"><figcaption>The overview in Splunk, on the simulated day. Scores add up for each account or computer, so the riskiest one comes first.</figcaption></figure></section>
 
 <section class="limits pale"><h2>What this does not prove</h2><ul>
-<li>A recording counts as caught when at least one rule gives a correct alert. It does not mean every step of the attack was found.</li>
+<li>A recording counts as caught when at least one rule gives a correct alert. The rules may still have missed other steps of the attack.</li>
 <li>False alerts are counted per rule and computer. If a rule is right about a computer once, extra alerts there are not counted. In the Olympic Destroyer recording, the LSASS rule also reported Procmon, a normal admin tool.</li>
 <li>Some recordings simulate what a malware family does, without the malware itself.</li>
 <li>The recordings come from test labs. They say little about how many false alerts a busy company would get.</li>

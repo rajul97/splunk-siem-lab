@@ -253,7 +253,7 @@ score = (f"<tr><th scope='row'>The same 20 recordings</th>{cell('unseen')}{cell(
 fresh = "".join(f"<tr><th scope='row'>{escape(r['name'])}</th><td class='{'good' if r['caught'] else 'bad'}'>{'Caught' if r['caught'] else 'Missed'}</td>"
                 f"<td>{escape(r['note'])}</td></tr>" for r in added["fresh"])
 where = ("Both rules were run in Splunk and gave the same results as their Python versions." if added["where"].startswith("Splunk")
-         else "These figures come from the Python version of each rule. I have not run the two new rules in Splunk yet.")
+         else "I have only run the two new rules in Python so far, not in Splunk.")
 page = (Path(__file__).parent / "case_page.html").read_text(encoding="utf-8")
 put("case/index.html", page.replace("{{STEPS}}", sims).replace("{{ADDED}}", score).replace("{{FRESH}}", fresh).replace("{{WHERE}}", where).replace("{{DATA}}", json.dumps(data).replace("<", "\\u003c")))
 passed = sum(got[k] == v for k, v in EXPECTED.items())

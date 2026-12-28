@@ -45,7 +45,7 @@
    "caught_by_first_18": false,
    "rules": [],
    "false_alerts": [],
-   "note": "The malware program starts from C:\\Temp. No rule covers that."
+   "note": "The malware program starts from C:\\Temp."
   },
   {
    "name": "Agent Tesla, email",
@@ -53,7 +53,7 @@
    "caught_by_first_18": false,
    "rules": [],
    "false_alerts": [],
-   "note": "The malware program starts from C:\\Temp. No rule covers that."
+   "note": "The malware program starts from C:\\Temp."
   },
   {
    "name": "Agent Tesla, Tor",
@@ -69,7 +69,7 @@
    "caught_by_first_18": false,
    "rules": [],
    "false_alerts": [],
-   "note": "An agent runs from a command prompt and opens Calculator. No rule covers that."
+   "note": "An agent runs from a command prompt and opens Calculator."
   },
   {
    "name": "Brute Ratel, disk image",
@@ -87,7 +87,7 @@
    "caught_by_first_18": false,
    "rules": [],
    "false_alerts": [],
-   "note": "An agent runs from a command prompt. No rule covers that."
+   "note": "An agent runs from a command prompt."
   },
   {
    "name": "DCRat, delayed start",
@@ -95,7 +95,7 @@
    "caught_by_first_18": false,
    "rules": [],
    "false_alerts": [],
-   "note": "A batch file waits with w32tm and then starts the malware again. No rule covers that."
+   "note": "A batch file waits with w32tm and then starts the malware again."
   },
   {
    "name": "DCRat, opens a web address",
@@ -103,7 +103,7 @@
    "caught_by_first_18": false,
    "rules": [],
    "false_alerts": [],
-   "note": "The malware opens a web address in the browser. No rule covers that."
+   "note": "The malware opens a web address in the browser."
   },
   {
    "name": "DCRat, fork bomb",
@@ -111,7 +111,7 @@
    "caught_by_first_18": false,
    "rules": [],
    "false_alerts": [],
-   "note": "The malware runs a batch file from the Temp folder. No rule covers that."
+   "note": "The malware runs a batch file from the Temp folder."
   },
   {
    "name": "DCRat, restart and log off",
@@ -119,7 +119,7 @@
    "caught_by_first_18": false,
    "rules": [],
    "false_alerts": [],
-   "note": "The malware runs shutdown.exe. No rule covers that."
+   "note": "The malware runs shutdown.exe."
   },
   {
    "name": "DCRat, shutdown",
@@ -127,7 +127,7 @@
    "caught_by_first_18": false,
    "rules": [],
    "false_alerts": [],
-   "note": "The malware runs shutdown.exe. No rule covers that."
+   "note": "The malware runs shutdown.exe."
   },
   {
    "name": "DoubleZero wiper",
@@ -143,7 +143,7 @@
    "caught_by_first_18": false,
    "rules": [],
    "false_alerts": [],
-   "note": "The malware program starts from C:\\Temp. No rule covers that."
+   "note": "The malware program starts from C:\\Temp."
   },
   {
    "name": "IcedID, command options",
@@ -151,7 +151,7 @@
    "caught_by_first_18": false,
    "rules": [],
    "false_alerts": [],
-   "note": "It lists domain computers and admins with net and nltest. No rule covers that."
+   "note": "It lists domain computers and admins with net and nltest."
   },
   {
    "name": "IcedID, antivirus disabled",
@@ -159,7 +159,7 @@
    "caught_by_first_18": false,
    "rules": [],
    "false_alerts": [],
-   "note": "It changes Defender settings with reg.exe. No rule covers that."
+   "note": "It changes Defender settings with reg.exe."
   },
   {
    "name": "IcedID, tasks disabled",
@@ -167,7 +167,7 @@
    "caught_by_first_18": false,
    "rules": [],
    "false_alerts": [],
-   "note": "It turns off a Defender task with schtasks. No rule covers that."
+   "note": "It turns off a Defender task with schtasks."
   },
   {
    "name": "Industroyer2",
@@ -175,7 +175,7 @@
    "caught_by_first_18": false,
    "rules": [],
    "false_alerts": [],
-   "note": "The malware program starts from a command prompt. No rule covers that."
+   "note": "The malware program starts from a command prompt."
   },
   {
    "name": "RedLine, registry changes",
@@ -183,7 +183,7 @@
    "caught_by_first_18": false,
    "rules": [],
    "false_alerts": [],
-   "note": "It turns off Defender with reg.exe. No rule covers that."
+   "note": "It turns off Defender with reg.exe."
   },
   {
    "name": "Remcos",
@@ -202,7 +202,7 @@
    "caught_by_first_18": false,
    "rules": [],
    "false_alerts": [],
-   "note": "The malware runs a batch file from the Temp folder. No rule covers that."
+   "note": "The malware runs a batch file from the Temp folder."
   },
   {
    "name": "Remcos, DynamicWrapperX",
@@ -225,7 +225,7 @@
    "caught_by_first_18": false,
    "rules": [],
    "false_alerts": [],
-   "note": "The malware program starts from C:\\Temp. No rule covers that."
+   "note": "The malware program starts from C:\\Temp."
   },
   {
    "name": "Vilsel",
@@ -233,7 +233,7 @@
    "caught_by_first_18": false,
    "rules": [],
    "false_alerts": [],
-   "note": "It starts a program from C:\\Temp with runas. No rule covers that."
+   "note": "It starts a program from C:\\Temp with runas."
   }
  ]
 }

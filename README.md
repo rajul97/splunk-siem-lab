@@ -1,8 +1,8 @@
 # Splunk detections, tested on recorded attacks
 
-I wrote 18 detections in Splunk, improved them on 33 recorded attacks, locked them, and then tested them once on 20 malware recordings they had never seen. **They caught 11 of the 20, with one false alert.**
+I wrote 18 detections in Splunk and improved them on 33 recorded attacks. Then I locked them and tested them once on 20 malware recordings they had never seen. **They caught 11 of the 20, with one false alert.**
 
-I then added two rules for a trick they had missed, and tested all 20 on **23 fresh recordings** from other malware families. The first 18 rules caught 1 of those. With the new two it was **3 of 23**, with no extra false alerts. [What that shows](#two-rules-added-later) is below.
+Later I [added two rules](#two-rules-added-later) for a trick the first 18 had missed, and tried all 20 on 23 fresh recordings from other malware families. They caught 3. The first 18 alone caught 1.
 
 **[Open the interactive case page](https://rajul97.github.io/splunk-lab/)** to see what fired in each recording, and why nine were missed.
 
@@ -10,19 +10,17 @@ I then added two rules for a trick they had missed, and tested all 20 on **23 fr
 
 ## Results
 
-All results come from Splunk Enterprise 10.9.0.3, except the first version's scores on recordings, which come from the Python version of the same rules.
+These are the results for the first 18 rules. They come from Splunk Enterprise 10.9.0.3, except the first version's scores on recordings, which come from the Python version of the same rules.
 
 | Test | First version | Improved version |
 |---|---|---|
-| **20 unseen malware recordings** | 9 caught, 4 false alerts | **11 caught, 1 false alert** |
+| 20 unseen malware recordings | 9 caught, 4 false alerts | 11 caught, 1 false alert |
 | 33 attack recordings used for tuning | 16 caught, 4 false alerts | 29 caught, 1 false alert |
 | Simulated day of 27,013 events | 18 of 18 rules correct | 18 of 18 rules correct |
 
-This table is about the first 18 rules only.
+The tuning score is flattering, because I changed the rules while looking at those recordings. Trust the unseen score instead: I committed the rules before opening those files and have not changed them since.
 
-The tuning score is flattering, because I changed the rules while looking at those recordings. The unseen score is the fair one. Those rules were committed before the unseen recordings were opened and have not changed since.
-
-The recordings hold 211,286 events and come from Splunk's public [attack_data](https://github.com/splunk/attack_data) project (Apache 2.0). They include Ryuk, REvil, Conti, Clop, LockBit, Olympic Destroyer, Qakbot and Snake. This repository downloads them from a fixed version and checks each file's SHA-256. It does not copy them.
+The recordings hold 211,286 events and come from Splunk's public [attack_data](https://github.com/splunk/attack_data) project (Apache 2.0). They include Ryuk, REvil, Conti, Clop, LockBit, Olympic Destroyer, Qakbot and Snake. The recordings are not stored in this repository. The tests download them from a fixed version and check each file's SHA-256.
 
 ## Two rules added later
 
@@ -36,13 +34,13 @@ Both Qakbot recordings got through in the same way: a program on drive D: starte
 | Test | First 18 rules | With the 2 new rules |
 |---|---|---|
 | The same 20 recordings, no longer unseen | 11 caught, 1 false alert | 13 caught, 1 false alert |
-| **23 fresh recordings** | 1 caught, 1 false alert | **3 caught, 1 false alert** |
+| 23 fresh recordings | 1 caught, 1 false alert | 3 caught, 1 false alert |
 
-The second row is the fair one. I committed the rules together with the list of recordings, and only then opened them. The list is every Windows Sysmon recording of 1 to 30 MB from a malware family this lab had not used.
+I had already read the Qakbot logs when I wrote these rules, so 13 of 20 proves little. For the 23 fresh ones I committed the rules and the list of recordings before opening any file. The list is every Windows Sysmon recording of 1 to 30 MB from a malware family this lab had not used.
 
-Both new rules worked on malware they were not written for: Brute Ratel run from a disk image, and Remcos loading a file with `regsvr32`. But 20 of 23 still got through. Most of those start a program from an ordinary folder on C:, or change Defender settings, and no rule covers either. [Every recording and the reason](docs/added_results.json) is listed.
+SOC-019 caught Brute Ratel run from a disk image, and SOC-020 caught Remcos loading a file with `regsvr32`. The other 20 recordings got through. Most of them start a program from an ordinary folder on C: or change Defender settings, and I have no rule for either. The [results file](docs/added_results.json) gives a reason for each one.
 
-The figures for the two new rules come from their Python versions. They have not been run in Splunk yet.
+I have only run the two new rules in Python so far, not in Splunk.
 
 ## Real attack or false alert?
 
@@ -52,7 +50,7 @@ The case page includes [four alerts to investigate](https://rajul97.github.io/sp
 
 ## What the recorded attacks taught me
 
-The first version was perfect on logs I had generated myself. Then recorded attacks showed these problems:
+The first version was perfect on logs I had generated myself. Recorded attacks showed these problems:
 
 | Detection | What went wrong | What I changed |
 |---|---|---|
@@ -112,7 +110,7 @@ Running `setup.ps1` again empties this lab's two indexes, `soc_lab` and `soc_ale
 
 ## Limits
 
-- A recording counts as caught when at least one rule gives a correct alert. For the tuning recordings, it must be the rule for that technique. It does not mean every step of the attack was found.
+- A recording counts as caught when at least one rule gives a correct alert. For the tuning recordings, it must be the rule for that technique. The rules may still have missed other steps of the attack.
 - Correct alerts were confirmed by searching the raw logs separately. Nobody outside the project has reviewed that.
 - False alerts are counted per rule and computer. If a rule is right about a computer once, extra alerts there are not counted. In the Olympic Destroyer recording, the LSASS rule also reported Procmon, a normal admin tool.
 - Some recordings simulate what a malware family does, without the malware itself.
