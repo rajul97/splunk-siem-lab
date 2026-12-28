@@ -42,9 +42,10 @@ section{padding:clamp(3.5rem,8vw,7rem) var(--gut)}section>p{margin-top:1.2rem}
 summary:hover span{text-decoration:underline;text-underline-offset:.22em}time{font-weight:600;font-variant-numeric:tabular-nums}details[open] summary{font-weight:600}details>div{padding:0 0 1.6rem 6.2rem}
 pre{margin:1rem 0 0;padding:1.1rem 1.3rem;background:var(--deep);color:#eef7f0;overflow-x:auto;font:.92rem/1.65 "Plex Mono",monospace}
 img{display:block;width:100%;height:auto;max-width:70rem;margin-top:2rem}figure{margin:0}figcaption{margin-top:.8rem;color:var(--soft);max-width:62ch}
+.freshlist{margin-top:2rem;max-width:70rem}.freshlist>div{padding:0 0 1rem}.freshlist .scroll{margin-top:0}
 .limits ul{margin:1.4rem 0 0;padding-left:1.2rem;max-width:64ch}.limits li{margin-top:.6rem}
 footer{background:var(--deep);color:#eef7f0;padding:clamp(3rem,6vw,5rem) var(--gut)}footer h2{max-width:24ch}footer ul{list-style:none;padding:0;margin:1.8rem 0 0;display:flex;flex-wrap:wrap;gap:.4rem 2rem}footer a{display:inline-block;padding:.5rem 0;font-weight:600}footer p{margin-top:2rem;color:#bcd2c4}footer :focus-visible,pre:focus-visible{outline-color:#8fe3b4}
-@media(max-width:850px){.board{grid-template-columns:minmax(0,1fr)}.file{position:static;margin:.6rem 0 1rem}.names li:has(.file){width:100%}details>div{padding-left:0}.log li{grid-template-columns:minmax(0,1fr)}.log code{grid-column:1}summary{grid-template-columns:4.2rem minmax(0,1fr)}}
+@media(max-width:850px){.board{grid-template-columns:minmax(0,1fr)}.file{position:static;margin:.6rem 0 1rem}.names li:has(.file){width:100%}details>div{padding-left:0}.log li{grid-template-columns:minmax(0,1fr)}.log code{grid-column:1}summary{grid-template-columns:4.2rem minmax(0,1fr)}.freshlist th,.freshlist td{padding-right:.7rem;font-size:.95rem;overflow-wrap:anywhere}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style></head><body>
 <header><a href="https://rajul97.github.io/">Rajul Gupta</a></header>
@@ -74,18 +75,26 @@ footer{background:var(--deep);color:#eef7f0;padding:clamp(3rem,6vw,5rem) var(--g
 <div class="scroll" tabindex="0" role="region" aria-label="Results before and after"><table class="score"><thead><tr><th scope="col">Caught, and false alerts</th><th scope="col">First version</th><th scope="col">Improved version</th></tr></thead><tbody id="score"></tbody></table></div>
 <p>The tuning score is flattering, because I changed the rules while looking at those recordings. The unseen score is the fair one.</p></section>
 
-<section><h2>One full attack, step by step</h2>
-<p>I also generated a day of office logs, 27,013 events, with one attack hidden inside. All 18 rules found their part of it in Splunk with no false alerts. This attack is simulated. Open a step to see the search that found it. Times are hours and minutes from the first attack event.</p>
+<section id="added"><h2>Then I added two rules and tested again</h2>
+<p>Both Qakbot recordings got past my first 18 rules in the same way: a program on drive D: started regsvr32. I wrote one rule for each half of that. The idea for the drive rule came from a comment on my post about this lab.</p>
+<p>Catching Qakbot after reading its logs proves little. So I picked 23 recordings from malware families this lab had never used, locked the new rules, and only then opened the recordings.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Results with the two new rules"><table class="score"><thead><tr><th scope="col">Caught, and false alerts</th><th scope="col">First 18 rules</th><th scope="col">With the 2 new rules</th></tr></thead><tbody>{{ADDED}}</tbody></table></div>
+<p>The new rules caught two recordings the others missed and added no false alerts. Still, 20 of the 23 got through. Most of them start a program from an ordinary folder on C:, or change Defender settings, and I have no rule for either.</p>
+<p>{{WHERE}}</p>
+<details class="freshlist"><summary><time>All 23</time><span>See every fresh recording and why it was missed</span></summary><div class="scroll" tabindex="0" role="region" aria-label="The 23 fresh recordings"><table><thead><tr><th scope="col">Recording</th><th scope="col">Result</th><th scope="col">What the log shows</th></tr></thead><tbody>{{FRESH}}</tbody></table></div></details></section>
+
+<section class="pale"><h2>One full attack, step by step</h2>
+<p>I also generated a day of office logs, 27,013 events, with one attack hidden inside. All 18 rules I had then found their part of it in Splunk with no false alerts. This attack is simulated. Open a step to see the search that found it. Times are hours and minutes from the first attack event.</p>
 <div class="steps">{{STEPS}}</div></section>
 
-<section class="pale"><h2>What an analyst sees</h2><figure><img src="overview.png" width="1440" height="1390" loading="lazy" alt="Splunk dashboard with 18 findings from the simulated attack and the riskiest accounts and computers listed first"><figcaption>The overview in Splunk, on the simulated day. Scores add up for each account or computer, so the riskiest one comes first.</figcaption></figure></section>
+<section><h2>What an analyst sees</h2><figure><img src="overview.png" width="1440" height="1390" loading="lazy" alt="Splunk dashboard with 18 findings from the simulated attack and the riskiest accounts and computers listed first"><figcaption>The overview in Splunk, on the simulated day. Scores add up for each account or computer, so the riskiest one comes first.</figcaption></figure></section>
 
-<section class="limits"><h2>What this does not prove</h2><ul>
+<section class="limits pale"><h2>What this does not prove</h2><ul>
 <li>A recording counts as caught when at least one rule gives a correct alert. It does not mean every step of the attack was found.</li>
 <li>False alerts are counted per rule and computer. If a rule is right about a computer once, extra alerts there are not counted. In the Olympic Destroyer recording, the LSASS rule also reported Procmon, a normal admin tool.</li>
 <li>Some recordings simulate what a malware family does, without the malware itself.</li>
 <li>The recordings come from test labs. They say little about how many false alerts a busy company would get.</li>
-<li>I have not changed the rules since the unseen test. The next gaps to close are regsvr32, file encryption, new drivers and file share activity.</li></ul></section>
+<li>The first 18 rules have not changed since the unseen test. The 11 of 20 at the top is their score. The next gaps to close are changes to Defender settings, malware run from ordinary folders, file encryption and new drivers.</li></ul></section>
 </main>
 <footer><h2>Check the work yourself</h2><ul><li><a href="https://github.com/rajul97/splunk-siem-lab">Code and rules on GitHub</a></li><li><a href="https://github.com/rajul97/splunk-siem-lab/blob/main/docs/real_results.json">Full test results</a></li><li><a href="https://github.com/rajul97/splunk-siem-lab/blob/main/docs/incident_report.md">Incident report</a></li><li><a href="https://rajul97.github.io/">More of my projects</a></li></ul>
 <p>Attack recordings: <a href="https://github.com/splunk/attack_data">Splunk attack_data</a>, Apache 2.0 licence. This is a personal project and is not linked to Splunk.</p></footer>

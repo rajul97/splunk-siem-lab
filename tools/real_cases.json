@@ -22,6 +22,16 @@
    "recordings": 20,
    "caught": 13,
    "false_alerts": 1
+  },
+  "fresh": {
+   "recordings": 23,
+   "caught": 3,
+   "false_alerts": 1
+  },
+  "fresh_locked": {
+   "recordings": 23,
+   "caught": 1,
+   "false_alerts": 1
   }
  },
  "before": {
@@ -774,7 +784,7 @@
     "malware/agent_tesla/agent_tesla_ftp/sysmon.log"
    ],
    "real": {},
-   "note": ""
+   "note": "The malware program starts from C:\\Temp. No rule covers that."
   },
   {
    "set": "fresh",
@@ -783,7 +793,7 @@
     "malware/agent_tesla/agent_tesla_smtp/sysmon.log"
    ],
    "real": {},
-   "note": ""
+   "note": "The malware program starts from C:\\Temp. No rule covers that."
   },
   {
    "set": "fresh",
@@ -792,7 +802,7 @@
     "malware/agent_tesla/agent_tesla_tor_dns_query/sysmon.log"
    ],
    "real": {},
-   "note": ""
+   "note": "No program start in the recording matches a rule."
   },
   {
    "set": "fresh",
@@ -801,7 +811,7 @@
     "malware/brute_ratel/brute_duplicate_token/sysmon.log"
    ],
    "real": {},
-   "note": ""
+   "note": "An agent runs from a command prompt and opens Calculator. No rule covers that."
   },
   {
    "set": "fresh",
@@ -809,8 +819,12 @@
    "files": [
     "malware/brute_ratel/iso_version_dll_campaign/sysmon.log"
    ],
-   "real": {},
-   "note": ""
+   "real": {
+    "SOC-019": [
+     "win-host-ctus-attack-range-115"
+    ]
+   },
+   "note": "The program was started from drive D:."
   },
   {
    "set": "fresh",
@@ -819,7 +833,7 @@
     "malware/brute_ratel/service_deletion/sysmon.log"
    ],
    "real": {},
-   "note": ""
+   "note": "An agent runs from a command prompt. No rule covers that."
   },
   {
    "set": "fresh",
@@ -828,7 +842,7 @@
     "malware/dcrat/dcrat_delay_execution/sysmon.log"
    ],
    "real": {},
-   "note": ""
+   "note": "A batch file waits with w32tm and then starts the malware again. No rule covers that."
   },
   {
    "set": "fresh",
@@ -837,7 +851,7 @@
     "malware/dcrat/dcrat_explorer_url/sysmon.log"
    ],
    "real": {},
-   "note": ""
+   "note": "The malware opens a web address in the browser. No rule covers that."
   },
   {
    "set": "fresh",
@@ -846,7 +860,7 @@
     "malware/dcrat/dcrat_forkbomb/sysmon.log"
    ],
    "real": {},
-   "note": ""
+   "note": "The malware runs a batch file from the Temp folder. No rule covers that."
   },
   {
    "set": "fresh",
@@ -855,7 +869,7 @@
     "malware/dcrat/reboot_logoff_commandline/sysmon.log"
    ],
    "real": {},
-   "note": ""
+   "note": "The malware runs shutdown.exe. No rule covers that."
   },
   {
    "set": "fresh",
@@ -864,7 +878,7 @@
     "malware/dcrat/shutdown_commandline/sysmon.log"
    ],
    "real": {},
-   "note": ""
+   "note": "The malware runs shutdown.exe. No rule covers that."
   },
   {
    "set": "fresh",
@@ -873,7 +887,7 @@
     "malware/doublezero_wiper/sysmon.log"
    ],
    "real": {},
-   "note": ""
+   "note": "The wiper starts from C:\\Temp. No rule watches for mass file changes."
   },
   {
    "set": "fresh",
@@ -882,7 +896,7 @@
     "malware/fin7/jssloader/sysmon.log"
    ],
    "real": {},
-   "note": ""
+   "note": "The malware program starts from C:\\Temp. No rule covers that."
   },
   {
    "set": "fresh",
@@ -891,7 +905,7 @@
     "malware/icedid/cmd_carry_str_param/sysmon.log"
    ],
    "real": {},
-   "note": ""
+   "note": "It lists domain computers and admins with net and nltest. No rule covers that."
   },
   {
    "set": "fresh",
@@ -901,7 +915,7 @@
     "malware/icedid/disable_av/sysmon2.log"
    ],
    "real": {},
-   "note": ""
+   "note": "It changes Defender settings with reg.exe. No rule covers that."
   },
   {
    "set": "fresh",
@@ -910,7 +924,7 @@
     "malware/icedid/disable_schtask/sysmon.log"
    ],
    "real": {},
-   "note": ""
+   "note": "It turns off a Defender task with schtasks. No rule covers that."
   },
   {
    "set": "fresh",
@@ -919,7 +933,7 @@
     "malware/industroyer2/sysmon.log"
    ],
    "real": {},
-   "note": ""
+   "note": "The malware program starts from a command prompt. No rule covers that."
   },
   {
    "set": "fresh",
@@ -928,7 +942,7 @@
     "malware/redline/modify_registry/sysmon.log"
    ],
    "real": {},
-   "note": ""
+   "note": "It turns off Defender with reg.exe. No rule covers that."
   },
   {
    "set": "fresh",
@@ -936,8 +950,15 @@
    "files": [
     "malware/remcos/remcos/windows-sysmon.log"
    ],
-   "real": {},
-   "note": ""
+   "real": {
+    "SOC-005": [
+     "win-dc-469.attackrange.local"
+    ],
+    "SOC-020": [
+     "win-dc-469.attackrange.local"
+    ]
+   },
+   "note": "regsvr32 loads a file from the Temp folder, and the malware reads LSASS memory."
   },
   {
    "set": "fresh",
@@ -947,7 +968,7 @@
     "malware/remcos/remcos_agent/sysmon_wav.log"
    ],
    "real": {},
-   "note": ""
+   "note": "The malware runs a batch file from the Temp folder. No rule covers that."
   },
   {
    "set": "fresh",
@@ -955,8 +976,12 @@
    "files": [
     "malware/remcos/remcos_dynwrapx/sysmon_dynwraper.log"
    ],
-   "real": {},
-   "note": ""
+   "real": {
+    "SOC-020": [
+     "win-dc-970.attackrange.local"
+    ]
+   },
+   "note": "regsvr32 loads a file from the Temp folder. The false alert is Process Explorer, a normal admin tool."
   },
   {
    "set": "fresh",
@@ -965,7 +990,7 @@
     "malware/remcos/remcos_registry/sysmon.log"
    ],
    "real": {},
-   "note": ""
+   "note": "The malware program starts from C:\\Temp. No rule covers that."
   },
   {
    "set": "fresh",
@@ -974,7 +999,7 @@
     "malware/vilsel/sysmon.log"
    ],
    "real": {},
-   "note": ""
+   "note": "It starts a program from C:\\Temp with runas. No rule covers that."
   }
  ],
  "sha256": {

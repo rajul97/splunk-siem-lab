@@ -2,6 +2,8 @@
 
 I wrote 18 detections in Splunk, improved them on 33 recorded attacks, locked them, and then tested them once on 20 malware recordings they had never seen. **They caught 11 of the 20, with one false alert.**
 
+I then added two rules for a trick they had missed, and tested all 20 on **23 fresh recordings** from other malware families. The first 18 rules caught 1 of those. With the new two it was **3 of 23**, with no extra false alerts. [What that shows](#two-rules-added-later) is below.
+
 **[Open the interactive case page](https://rajul97.github.io/splunk-lab/)** to see what fired in each recording, and why nine were missed.
 
 [![Case page listing 20 malware recordings, with the nine missed ones in red](docs/screenshots/00_case_page.png)](https://rajul97.github.io/splunk-lab/)
@@ -16,9 +18,31 @@ All results come from Splunk Enterprise 10.9.0.3, except the first version's sco
 | 33 attack recordings used for tuning | 16 caught, 4 false alerts | 29 caught, 1 false alert |
 | Simulated day of 27,013 events | 18 of 18 rules correct | 18 of 18 rules correct |
 
-The tuning score is flattering, because I changed the rules while looking at those recordings. The unseen score is the fair one. The rules were committed before the unseen recordings were opened and have not changed since.
+This table is about the first 18 rules only.
+
+The tuning score is flattering, because I changed the rules while looking at those recordings. The unseen score is the fair one. Those rules were committed before the unseen recordings were opened and have not changed since.
 
 The recordings hold 211,286 events and come from Splunk's public [attack_data](https://github.com/splunk/attack_data) project (Apache 2.0). They include Ryuk, REvil, Conti, Clop, LockBit, Olympic Destroyer, Qakbot and Snake. This repository downloads them from a fixed version and checks each file's SHA-256. It does not copy them.
+
+## Two rules added later
+
+Both Qakbot recordings got through in the same way: a program on drive D: started `regsvr32`, which loaded the malware. I added one rule for each half.
+
+| Rule | What it reports |
+|---|---|
+| SOC-019 Program run from another drive | Programs on any drive except C:, such as a USB stick or an opened disk image. Approved programs go on the allowlist |
+| SOC-020 Suspicious use of regsvr32 | `regsvr32` started by a program outside the normal folders, or loading a remote file, a file in a user folder or an odd file type |
+
+| Test | First 18 rules | With the 2 new rules |
+|---|---|---|
+| The same 20 recordings, no longer unseen | 11 caught, 1 false alert | 13 caught, 1 false alert |
+| **23 fresh recordings** | 1 caught, 1 false alert | **3 caught, 1 false alert** |
+
+The second row is the fair one. I committed the rules together with the list of recordings, and only then opened them. The list is every Windows Sysmon recording of 1 to 30 MB from a malware family this lab had not used.
+
+Both new rules worked on malware they were not written for: Brute Ratel run from a disk image, and Remcos loading a file with `regsvr32`. But 20 of 23 still got through. Most of those start a program from an ordinary folder on C:, or change Defender settings, and no rule covers either. [Every recording and the reason](docs/added_results.json) is listed.
+
+The figures for the two new rules come from their Python versions. They have not been run in Splunk yet.
 
 ## Real attack or false alert?
 
@@ -45,7 +69,7 @@ The first version was perfect on logs I had generated myself. Then recorded atta
 This is the simulated day: a guessed VPN password leads to stolen credentials, 12 servers reached, 2.16 GB uploaded and deleted backups. The [incident report](docs/incident_report.md) follows it from start to finish. More screenshots are in [docs/screenshots](docs/screenshots).
 
 ```
-logs -> index soc_lab -> 18 scheduled searches -> index soc_alerts -> dashboards
+logs -> index soc_lab -> 20 scheduled searches -> index soc_alerts -> dashboards
                                 |
                           allowlist lookup
 ```
@@ -54,11 +78,12 @@ logs -> index soc_lab -> 18 scheduled searches -> index soc_alerts -> dashboards
 
 | Part | Where |
 |---|---|
-| 18 scheduled detections mapped to MITRE ATT&CK | `soc_siem/default/savedsearches.conf` |
+| 20 scheduled detections mapped to MITRE ATT&CK | `soc_siem/default/savedsearches.conf` |
 | 5 dashboards: overview, findings queue, investigation, authentication, network | `soc_siem/default/data/ui/views` |
 | Allowlist for approved scanners, backups and security tools | `soc_siem/lookups/soc_allowlist.csv` |
-| Results for every recording, with the alert text | `docs/real_results.json` |
-| 7 Sigma rules for use in other SIEMs | `sigma/` |
+| Results for the first 18 rules, with the alert text | `docs/real_results.json` |
+| Results for the two added rules | `docs/added_results.json` |
+| 9 Sigma rules for use in other SIEMs | `sigma/` |
 | Response playbooks | `docs/playbooks.md` |
 | Incident report for the simulated attack | `docs/incident_report.md` |
 | ATT&CK Navigator layer | `docs/attack_layer.json` |
@@ -73,7 +98,7 @@ If Splunk is already installed:
 
 1. In PowerShell opened as administrator, from this folder: `powershell -ExecutionPolicy Bypass -File .\setup.ps1`
 2. Check every detection and alert on the simulated day: `python tools\verify_live.py --wait-alerts 360`
-3. Test on the recorded attacks: `python tools\test_real.py --splunk`. The first run downloads about 440 MB.
+3. Test on the recorded attacks: `python tools\test_real.py --splunk`. The first run downloads about 770 MB.
 4. Open http://localhost:8000/app/soc_siem/overview.
 
 Running `setup.ps1` again empties this lab's two indexes, `soc_lab` and `soc_alerts`, and loads fresh logs. The recorded attacks stay in their own index, `soc_real`.
@@ -81,7 +106,7 @@ Running `setup.ps1` again empties this lab's two indexes, `soc_lab` and `soc_ale
 ## How it is tested
 
 - `tools/test_offline.py` runs a Python version of each detection on 200 generated days. Each rule must find the attack and nothing else.
-- `tools/test_real.py` runs the detections on the 53 recordings. With `--splunk` it runs the installed searches and fails if Splunk and Python disagree.
+- `tools/test_real.py` runs the detections on the 76 recordings. With `--splunk` it runs the installed searches and fails if Splunk and Python disagree.
 - `tools/verify_live.py` checks the installed searches and scheduled alerts on the simulated day.
 - GitHub runs the first two in Python, and checks the Sigma rules, on every push.
 
@@ -93,4 +118,5 @@ Running `setup.ps1` again empties this lab's two indexes, `soc_lab` and `soc_ale
 - Some recordings simulate what a malware family does, without the malware itself.
 - The recordings come from test labs. They say little about how many false alerts a busy company would get.
 - `tools/real_logs.py` maps the recorded logs to this lab's simple field names. Other sources would need their own mapping.
-- No rule covers file encryption, new drivers, file share activity or side-loading yet.
+- SOC-019 will alert often where people install programs on a second drive. Those need the allowlist.
+- No rule covers changes to Defender settings, malware run from ordinary folders, file encryption, new drivers, file share activity or side-loading yet.

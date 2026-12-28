@@ -107,6 +107,18 @@
       "score": 1,
       "color": "#2E6DA4",
       "comment": "SOC-018 Backup or shadow copy deletion"
+    },
+    {
+      "techniqueID": "T1204.002",
+      "score": 1,
+      "color": "#2E6DA4",
+      "comment": "SOC-019 Program run from another drive"
+    },
+    {
+      "techniqueID": "T1218.010",
+      "score": 1,
+      "color": "#2E6DA4",
+      "comment": "SOC-020 Suspicious use of regsvr32"
     }
   ]
 }

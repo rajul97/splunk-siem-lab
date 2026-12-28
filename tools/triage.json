@@ -244,7 +244,7 @@
     }
    }
   ],
-  "next": "Isolate the computer. This is Qakbot, and none of my rules caught it. A wrong alert led to the right computer. The missing rule is one for regsvr32 started by an unusual program.",
+  "next": "Isolate the computer. This is Qakbot, and none of my rules caught it. A wrong alert led to the right computer. The missing rule was one for regsvr32 started by an unusual program, so I added it later.",
   "checks": [
    {
     "claim": "no dump file",

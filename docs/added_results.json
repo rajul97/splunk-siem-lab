@@ -1,0 +1,239 @@
+{
+ "where": "Python version of each detection",
+ "events": 320983,
+ "how_fresh_was_chosen": "Every Windows Sysmon recording of 1 to 30 MB from a malware family this lab had not used. Chosen by file name and size, and committed with the rules before any of them was opened.",
+ "summary": {
+  "tuning": {
+   "recordings": 33,
+   "caught": 29,
+   "false_alerts": 1
+  },
+  "unseen": {
+   "recordings": 20,
+   "caught": 11,
+   "false_alerts": 1
+  },
+  "fresh": {
+   "recordings": 23,
+   "caught": 3,
+   "false_alerts": 1
+  },
+  "tuning_with_added": {
+   "recordings": 33,
+   "caught": 29,
+   "false_alerts": 1
+  },
+  "unseen_with_added": {
+   "recordings": 20,
+   "caught": 13,
+   "false_alerts": 1
+  },
+  "fresh_locked": {
+   "recordings": 23,
+   "caught": 1,
+   "false_alerts": 1
+  }
+ },
+ "unseen_now_caught": [
+  "Qakbot",
+  "Qakbot, disk image"
+ ],
+ "fresh": [
+  {
+   "name": "Agent Tesla, FTP",
+   "caught": false,
+   "caught_by_first_18": false,
+   "rules": [],
+   "false_alerts": [],
+   "note": "The malware program starts from C:\\Temp. No rule covers that."
+  },
+  {
+   "name": "Agent Tesla, email",
+   "caught": false,
+   "caught_by_first_18": false,
+   "rules": [],
+   "false_alerts": [],
+   "note": "The malware program starts from C:\\Temp. No rule covers that."
+  },
+  {
+   "name": "Agent Tesla, Tor",
+   "caught": false,
+   "caught_by_first_18": false,
+   "rules": [],
+   "false_alerts": [],
+   "note": "No program start in the recording matches a rule."
+  },
+  {
+   "name": "Brute Ratel, token copy",
+   "caught": false,
+   "caught_by_first_18": false,
+   "rules": [],
+   "false_alerts": [],
+   "note": "An agent runs from a command prompt and opens Calculator. No rule covers that."
+  },
+  {
+   "name": "Brute Ratel, disk image",
+   "caught": true,
+   "caught_by_first_18": false,
+   "rules": [
+    "SOC-019"
+   ],
+   "false_alerts": [],
+   "note": "The program was started from drive D:."
+  },
+  {
+   "name": "Brute Ratel, service deletion",
+   "caught": false,
+   "caught_by_first_18": false,
+   "rules": [],
+   "false_alerts": [],
+   "note": "An agent runs from a command prompt. No rule covers that."
+  },
+  {
+   "name": "DCRat, delayed start",
+   "caught": false,
+   "caught_by_first_18": false,
+   "rules": [],
+   "false_alerts": [],
+   "note": "A batch file waits with w32tm and then starts the malware again. No rule covers that."
+  },
+  {
+   "name": "DCRat, opens a web address",
+   "caught": false,
+   "caught_by_first_18": false,
+   "rules": [],
+   "false_alerts": [],
+   "note": "The malware opens a web address in the browser. No rule covers that."
+  },
+  {
+   "name": "DCRat, fork bomb",
+   "caught": false,
+   "caught_by_first_18": false,
+   "rules": [],
+   "false_alerts": [],
+   "note": "The malware runs a batch file from the Temp folder. No rule covers that."
+  },
+  {
+   "name": "DCRat, restart and log off",
+   "caught": false,
+   "caught_by_first_18": false,
+   "rules": [],
+   "false_alerts": [],
+   "note": "The malware runs shutdown.exe. No rule covers that."
+  },
+  {
+   "name": "DCRat, shutdown",
+   "caught": false,
+   "caught_by_first_18": false,
+   "rules": [],
+   "false_alerts": [],
+   "note": "The malware runs shutdown.exe. No rule covers that."
+  },
+  {
+   "name": "DoubleZero wiper",
+   "caught": false,
+   "caught_by_first_18": false,
+   "rules": [],
+   "false_alerts": [],
+   "note": "The wiper starts from C:\\Temp. No rule watches for mass file changes."
+  },
+  {
+   "name": "FIN7 JSSLoader",
+   "caught": false,
+   "caught_by_first_18": false,
+   "rules": [],
+   "false_alerts": [],
+   "note": "The malware program starts from C:\\Temp. No rule covers that."
+  },
+  {
+   "name": "IcedID, command options",
+   "caught": false,
+   "caught_by_first_18": false,
+   "rules": [],
+   "false_alerts": [],
+   "note": "It lists domain computers and admins with net and nltest. No rule covers that."
+  },
+  {
+   "name": "IcedID, antivirus disabled",
+   "caught": false,
+   "caught_by_first_18": false,
+   "rules": [],
+   "false_alerts": [],
+   "note": "It changes Defender settings with reg.exe. No rule covers that."
+  },
+  {
+   "name": "IcedID, tasks disabled",
+   "caught": false,
+   "caught_by_first_18": false,
+   "rules": [],
+   "false_alerts": [],
+   "note": "It turns off a Defender task with schtasks. No rule covers that."
+  },
+  {
+   "name": "Industroyer2",
+   "caught": false,
+   "caught_by_first_18": false,
+   "rules": [],
+   "false_alerts": [],
+   "note": "The malware program starts from a command prompt. No rule covers that."
+  },
+  {
+   "name": "RedLine, registry changes",
+   "caught": false,
+   "caught_by_first_18": false,
+   "rules": [],
+   "false_alerts": [],
+   "note": "It turns off Defender with reg.exe. No rule covers that."
+  },
+  {
+   "name": "Remcos",
+   "caught": true,
+   "caught_by_first_18": true,
+   "rules": [
+    "SOC-005",
+    "SOC-020"
+   ],
+   "false_alerts": [],
+   "note": "regsvr32 loads a file from the Temp folder, and the malware reads LSASS memory."
+  },
+  {
+   "name": "Remcos agent",
+   "caught": false,
+   "caught_by_first_18": false,
+   "rules": [],
+   "false_alerts": [],
+   "note": "The malware runs a batch file from the Temp folder. No rule covers that."
+  },
+  {
+   "name": "Remcos, DynamicWrapperX",
+   "caught": true,
+   "caught_by_first_18": false,
+   "rules": [
+    "SOC-020"
+   ],
+   "false_alerts": [
+    [
+     "SOC-005",
+     "win-dc-970.attackrange.local"
+    ]
+   ],
+   "note": "regsvr32 loads a file from the Temp folder. The false alert is Process Explorer, a normal admin tool."
+  },
+  {
+   "name": "Remcos, registry",
+   "caught": false,
+   "caught_by_first_18": false,
+   "rules": [],
+   "false_alerts": [],
+   "note": "The malware program starts from C:\\Temp. No rule covers that."
+  },
+  {
+   "name": "Vilsel",
+   "caught": false,
+   "caught_by_first_18": false,
+   "rules": [],
+   "false_alerts": [],
+   "note": "It starts a program from C:\\Temp with runas. No rule covers that."
+  }
+ ]
+}

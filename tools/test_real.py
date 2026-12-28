@@ -1,6 +1,6 @@
 """Test the detections on recorded attacks from Splunk's public attack_data project.
 
-  python tools/test_real.py                 Python version of each detection, both sets (downloads about 440 MB once)
+  python tools/test_real.py                 Python version of each detection, both sets (downloads about 770 MB once)
   python tools/test_real.py --set tuning    only the technique recordings (about 63 MB)
   python tools/test_real.py --splunk        run the real searches inside the local Splunk and save the results
 
@@ -67,6 +67,14 @@ def label(path):
 def offline(path):
     logs = load(path)
     return path, sum(map(len, logs.values())), {r["id"]: sorted(r["fn"](logs)) for r in RULES}
+
+
+def first_18(results, out):
+    """Only the first 53 recordings and the first 18 detections, so docs/real_results.json keeps its meaning."""
+    keep = [{**{k: v for k, v in r.items() if k != "with_added"}, "evidence": [e for e in r["evidence"] if e["rule"] in LOCKED]}
+            for r in results if r["set"] != "fresh"]
+    files = {f for c in CASES["cases"] if c["set"] != "fresh" for f in c["files"]}
+    return keep, sum(n for f, n, _ in out if f in files)
 
 
 def score(case, found, added=False):
@@ -168,6 +176,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--set", choices=("tuning", "unseen", "fresh", "all"), default="all")
     p.add_argument("--splunk", action="store_true")
+    p.add_argument("--save", action="store_true", help="save the results of the added detections")
     p.add_argument("--url", default="https://127.0.0.1:8089")
     p.add_argument("--user", default="admin")
     a = p.parse_args()
@@ -194,16 +203,18 @@ def main():
             for rule, names in found[f].items():
                 merged.setdefault(rule, set()).update(names)
         row = score(c, merged if c["set"] == "fresh" else {k: v for k, v in merged.items() if k in LOCKED})
-        if c["set"] != "fresh":
+        if c["set"] == "fresh":
+            row["locked"] = {k: v for k, v in score(c, {k: v for k, v in merged.items() if k in LOCKED}).items() if k in ("caught", "correct", "false_alerts")}
+        else:
             both = score(c, merged, added=True)
             row["with_added"] = {k: both[k] for k in ("caught", "correct", "false_alerts")}
         row["evidence"] = [{"rule": rule, "entity": entity, "details": texts, "correct": [rule, entity] in row.get("with_added", row)["correct"]}
                            for (path, rule, entity), texts in sorted(detail.items()) if path in c["files"]]
         results.append(row)
     summary = {}
-    for name in ("tuning", "unseen", "fresh", "tuning_with_added", "unseen_with_added"):
-        base, _, plus = name.partition("_")
-        rows = [r["with_added"] if plus else r for r in results if r["set"] == base]
+    for name in ("tuning", "unseen", "fresh", "tuning_with_added", "unseen_with_added", "fresh_locked"):
+        base, _, view = name.partition("_")
+        rows = [r[view] if view else r for r in results if r["set"] == base]
         if rows:
             summary[name] = {"recordings": len(rows), "caught": sum(r["caught"] for r in rows),
                              "false_alerts": sum(len(r["false_alerts"]) for r in rows)}
@@ -211,10 +222,22 @@ def main():
         print("CAUGHT" if r["caught"] else "missed", f"[{r['set']}]", r["name"], "| false alerts:", r["false_alerts"] or "none")
     print(json.dumps(summary, indent=1), f"\n{events} events read")
     if a.splunk and a.set == "all" and ok:
+        first, first_events = first_18(results, out)
         (ROOT / "docs/real_results.json").write_text(json.dumps(
-            {"when": time.strftime("%Y-%m-%d %H:%M"), "where": "Splunk Enterprise", "events": events, "summary": summary,
-             "before": CASES["before"], "results": results}, indent=1) + "\n", encoding="utf-8", newline="\n")
+            {"when": time.strftime("%Y-%m-%d %H:%M"), "where": "Splunk Enterprise", "events": first_events,
+             "summary": {k: summary[k] for k in ("tuning", "unseen")},
+             "before": CASES["before"], "results": first}, indent=1) + "\n", encoding="utf-8", newline="\n")
         print("Saved docs/real_results.json")
+    if (a.splunk or a.save) and a.set == "all" and ok:
+        fresh = [{"name": r["name"], "caught": r["caught"], "caught_by_first_18": r["locked"]["caught"],
+                  "rules": sorted({x[0] for x in r["correct"]}), "false_alerts": r["false_alerts"], "note": r["note"]}
+                 for r in results if r["set"] == "fresh"]
+        gained = [r["name"] for r in results if r["set"] == "unseen" and r["with_added"]["caught"] > r["caught"]]
+        (ROOT / "docs/added_results.json").write_text(json.dumps(
+            {"where": "Splunk Enterprise" if a.splunk else "Python version of each detection", "events": events,
+             "how_fresh_was_chosen": CASES["fresh_choice"], "summary": summary, "unseen_now_caught": gained, "fresh": fresh},
+            indent=1) + "\n", encoding="utf-8", newline="\n")
+        print("Saved docs/added_results.json")
     # The result must not get worse than the published one.
     good = all(summary[k]["caught"] >= CASES["published"][k]["caught"]
                and summary[k]["false_alerts"] <= CASES["published"][k]["false_alerts"] for k in summary)

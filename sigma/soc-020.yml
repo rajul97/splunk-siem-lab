@@ -1,0 +1,26 @@
+title: Suspicious use of regsvr32
+id: 3886c108-580b-402d-859d-887f8c8f7f87
+status: experimental
+description: Detects suspicious use of regsvr32. Lab rule SOC-020.
+references:
+    - https://attack.mitre.org/techniques/T1218/010/
+author: SOC SIEM Lab
+date: 2026-12-28
+tags:
+    - attack.t1218.010
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection:
+        Image|endswith: '\regsvr32.exe'
+    selection_file:
+        CommandLine|re: '(?i)(scrobj\.dll|https?:|\W(temp|appdata|downloads|public|programdata)\W)'
+    filter_main_parent:
+        ParentImage|re: '(?i)^\W?(\\\?\?\\)?(%systemroot%|systemroot|system32|c:\\windows|c:\\program files( \(x86\))?|c:\\programdata\\microsoft\\windows defender)\\'
+    filter_main_no_parent:
+        ParentImage: null
+    condition: selection and (selection_file or not 1 of filter_main_*)
+falsepositives:
+    - Installers that run from a user folder. The lab rule also checks for unusual file types
+level: high

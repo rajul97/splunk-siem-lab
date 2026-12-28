@@ -62,5 +62,6 @@ The VPN accepted a password alone, with no second factor and no lockout after 60
 
 ## Separate activity, not linked to this incident
 
+- On WS-021 a user opened a program from a USB drive, and it loaded an unknown file with regsvr32 (SOC-019, SOC-020).
 - 198.51.100.90 tried 80 SSH passwords on lnx-web01 (SOC-011). No login from that address was seen.
 - 198.51.100.61 sent 30 injection and path traversal requests to lnx-web01 (SOC-016). Some returned status 200, so the web application needs checking.

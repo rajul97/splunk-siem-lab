@@ -8,7 +8,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from generate import EXPECTED, VICTIM, VICTIM_HOST, VICTIM_IP, generate
-from rules import ADMIN_GROUPS, ENCODED, NORMAL_PATH, NO_RECOVERY, RISKY_SERVICE, RISKY_TASK, RULES
+from rules import (ADMIN_GROUPS, ENCODED, LOADERS, NO_RECOVERY, NORMAL_PATH, REMOTE_OR_USER_FILE, RISKY_SERVICE, RISKY_TASK,
+                   RULES)
 
 ROOT = Path(__file__).parent.parent
 BY_ID = {r["id"]: r for r in RULES}
@@ -76,6 +77,26 @@ SIGMA = {
     "SOC-018": (WIN + "    category: process_creation", f"""    selection:
         CommandLine|re: '{NO_RECOVERY}'
     condition: selection""", "Backup software maintenance"),
+    "SOC-019": (WIN + "    category: process_creation", """    selection_program:
+        Image|re: '(?i)^[abd-z]:\\\\'
+    selection_loader:
+        Image|endswith:
+""" + "".join(f"            - '\\{x}'\n" for x in LOADERS) + """    selection_file:
+        CommandLine|re: '(?i)(^|[^\\w/-])[abd-z]:\\W'
+    filter_main_backup:
+        Image: 'E:\\Backup\\agent.exe'
+    condition: (selection_program or (selection_loader and selection_file)) and not filter_main_backup""",
+                "Portable tools and programs installed on a second drive"),
+    "SOC-020": (WIN + "    category: process_creation", f"""    selection:
+        Image|endswith: '\\regsvr32.exe'
+    selection_file:
+        CommandLine|re: '{REMOTE_OR_USER_FILE}'
+    filter_main_parent:
+        ParentImage|re: '{rx(NORMAL_PATH)}'
+    filter_main_no_parent:
+        ParentImage: null
+    condition: selection and (selection_file or not 1 of filter_main_*)""",
+                "Installers that run from a user folder. The lab rule also checks for unusual file types"),
 }
 for rid, (source, detection, fp) in SIGMA.items():
     r = BY_ID[rid]
@@ -87,7 +108,7 @@ description: Detects {r['name'][0].lower() + r['name'][1:] if not r['name'].star
 references:
     - https://attack.mitre.org/techniques/{r['mitre'].replace('.', '/')}/
 author: SOC SIEM Lab
-date: 2026-12-27
+date: {r.get('added', '2026-12-27')}
 tags:
     - attack.{r['mitre'].lower()}
 logsource:
@@ -203,6 +224,7 @@ The VPN accepted a password alone, with no second factor and no lockout after 60
 
 ## Separate activity, not linked to this incident
 
+- On WS-021 a user opened a program from a USB drive, and it loaded an unknown file with regsvr32 (SOC-019, SOC-020).
 - 198.51.100.90 tried 80 SSH passwords on lnx-web01 (SOC-011). No login from that address was seen.
 - 198.51.100.61 sent 30 injection and path traversal requests to lnx-web01 (SOC-016). Some returned status 200, so the web application needs checking.
 """)
@@ -218,7 +240,21 @@ sims = "".join(f"""<details name="step"{' open' if n == 0 else ''}><summary><tim
 <pre tabindex="0" aria-label="Splunk search for {i}"><code>{escape(BY_ID[i]['spl'].replace(' | ', chr(10) + '| '))}</code></pre></div></details>""" for n, (i, t, x) in enumerate(steps))
 data["triage"] = [{k: c[k] for k in ("tab", "rule", "recording", "alert", "real", "verdict", "why", "after", "next")}
                   for c in json.loads((Path(__file__).parent / "triage.json").read_text(encoding="utf-8"))]
+added = json.loads((ROOT / "docs/added_results.json").read_text(encoding="utf-8"))
+s = added["summary"]
+
+
+def cell(k):
+    return f"<td>{s[k]['caught']} caught, {s[k]['false_alerts']} false</td>"
+
+
+score = (f"<tr><th scope='row'>The same 20 recordings</th>{cell('unseen')}{cell('unseen_with_added')}</tr>"
+         f"<tr><th scope='row'>23 fresh recordings</th>{cell('fresh_locked')}{cell('fresh')}</tr>")
+fresh = "".join(f"<tr><th scope='row'>{escape(r['name'])}</th><td class='{'good' if r['caught'] else 'bad'}'>{'Caught' if r['caught'] else 'Missed'}</td>"
+                f"<td>{escape(r['note'])}</td></tr>" for r in added["fresh"])
+where = ("Both rules were run in Splunk and gave the same results as their Python versions." if added["where"].startswith("Splunk")
+         else "These figures come from the Python version of each rule. I have not run the two new rules in Splunk yet.")
 page = (Path(__file__).parent / "case_page.html").read_text(encoding="utf-8")
-put("case/index.html", page.replace("{{STEPS}}", sims).replace("{{DATA}}", json.dumps(data).replace("<", "\\u003c")))
+put("case/index.html", page.replace("{{STEPS}}", sims).replace("{{ADDED}}", score).replace("{{FRESH}}", fresh).replace("{{WHERE}}", where).replace("{{DATA}}", json.dumps(data).replace("<", "\\u003c")))
 passed = sum(got[k] == v for k, v in EXPECTED.items())
 print("Sigma rules:", len(SIGMA), "| techniques:", len(techs), "| Python test:", passed, "of", len(RULES))

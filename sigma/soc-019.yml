@@ -1,0 +1,31 @@
+title: Program run from another drive
+id: 66467f0c-063e-43ac-89e8-dbf30a8dca40
+status: experimental
+description: Detects program run from another drive. Lab rule SOC-019.
+references:
+    - https://attack.mitre.org/techniques/T1204/002/
+author: SOC SIEM Lab
+date: 2026-12-28
+tags:
+    - attack.t1204.002
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection_program:
+        Image|re: '(?i)^[abd-z]:\\'
+    selection_loader:
+        Image|endswith:
+            - '\rundll32.exe'
+            - '\regsvr32.exe'
+            - '\mshta.exe'
+            - '\wscript.exe'
+            - '\cscript.exe'
+    selection_file:
+        CommandLine|re: '(?i)(^|[^\w/-])[abd-z]:\W'
+    filter_main_backup:
+        Image: 'E:\Backup\agent.exe'
+    condition: (selection_program or (selection_loader and selection_file)) and not filter_main_backup
+falsepositives:
+    - Portable tools and programs installed on a second drive
+level: medium

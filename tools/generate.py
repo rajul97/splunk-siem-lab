@@ -45,6 +45,11 @@ def generate(seed=7, now=None):
     def any_time():
         return r.randint(day, now - 300)
 
+    q = random.Random(f"added {seed}")  # its own stream, so the first attack stays exactly as it was
+
+    def added_time():
+        return q.randint(day, now - 300)
+
     def encoded(cmd):
         return base64.b64encode(cmd.encode("utf-16le")).decode()
 
@@ -116,10 +121,10 @@ def generate(seed=7, now=None):
         source_image="MsMpEng.exe",
         source_path="C:/ProgramData/Microsoft/Windows Defender/Platform/4.18/MsMpEng.exe",
         target_image="lsass.exe", granted_access="0x1410")
-    add("sysmon", any_time(), EventCode=1, user="SYSTEM", dest_host="SRV-03", parent_image="services.exe",
+    add("sysmon", added_time(), EventCode=1, user="SYSTEM", dest_host="SRV-03", parent_image="services.exe",
         parent_path="C:/Windows/System32/services.exe", image="agent.exe", image_path="E:/Backup/agent.exe",
         command_line="E:/Backup/agent.exe --nightly")  # approved program on a second drive
-    add("sysmon", any_time(), EventCode=1, user="SYSTEM", dest_host="WS-012", parent_image="msiexec.exe",
+    add("sysmon", added_time(), EventCode=1, user="SYSTEM", dest_host="WS-012", parent_image="msiexec.exe",
         parent_path="C:/Windows/System32/msiexec.exe", image="regsvr32.exe", image_path="C:/Windows/System32/regsvr32.exe",
         command_line="regsvr32.exe /s C:/Program Files/Viewer/viewer.ocx")  # an installer registers its own file
     for i in range(3):
@@ -188,7 +193,7 @@ def generate(seed=7, now=None):
         add("web", b + i * 6, src_ip="198.51.100.61", dest_host="lnx-web01", method="GET",
             uri=r.choice(["/products?id=1' OR '1'='1", "/products?id=1 UNION SELECT user,pass FROM users",
                           "/download?file=../../../../etc/passwd"]), status=r.choice([200, 403, 500]))
-    b = any_time()  # 10. separate: a user opens a program from a USB stick, which loads an unknown file
+    b = added_time()  # 10. separate: a user opens a program from a USB stick, which loads an unknown file
     user = USERS[20]
     add("sysmon", b, EventCode=1, user=user, dest_host=HOST_OF[user], parent_image="explorer.exe",
         parent_path="C:/Windows/explorer.exe", image="photos.exe", image_path="F:/photos.exe", command_line="F:/photos.exe")
