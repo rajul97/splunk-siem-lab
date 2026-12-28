@@ -18,7 +18,7 @@ All results come from Splunk Enterprise 10.9.0.3, except the first version's sco
 
 The tuning score is flattering, because I changed the rules while looking at those recordings. The unseen score is the fair one. The rules were committed before the unseen recordings were opened and have not changed since.
 
-The recordings hold 211,038 events and come from Splunk's public [attack_data](https://github.com/splunk/attack_data) project (Apache 2.0). They include Ryuk, REvil, Conti, Clop, LockBit, Olympic Destroyer, Qakbot and Snake. This repository downloads them from a fixed version and checks each file's SHA-256. It does not copy them.
+The recordings hold 211,286 events and come from Splunk's public [attack_data](https://github.com/splunk/attack_data) project (Apache 2.0). They include Ryuk, REvil, Conti, Clop, LockBit, Olympic Destroyer, Qakbot and Snake. This repository downloads them from a fixed version and checks each file's SHA-256. It does not copy them.
 
 ## What the recorded attacks taught me
 

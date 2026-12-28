@@ -1,7 +1,7 @@
 {
- "when": "2026-12-28 01:39",
+ "when": "2026-12-28 01:58",
  "where": "Splunk Enterprise",
- "events": 211038,
+ "events": 211286,
  "summary": {
   "tuning": {
    "recordings": 33,
@@ -812,6 +812,13 @@
      "rule": "SOC-018",
      "entity": "win-dc-770.attackrange.local",
      "details": [
+      "ATTACKRANGE\\Administrator ran \"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\" & {Get-WmiObject Win32_Shadowcopy | ForEach-Object {$_.Delete();}} ",
+      "ATTACKRANGE\\Administrator ran \"C:\\Windows\\system32\\cmd.exe\" /c \"bcdedit.exe /set {default} bootstatuspolicy ignoreallfailures & bcdedit.exe /set {default} recoveryenabled no\" ",
+      "ATTACKRANGE\\Administrator ran \"C:\\Windows\\system32\\cmd.exe\" /c \"vssadmin.exe delete shadows /all /quiet\" ",
+      "ATTACKRANGE\\Administrator ran \"C:\\Windows\\system32\\cmd.exe\" /c \"wbadmin delete catalog -quiet\" ",
+      "ATTACKRANGE\\Administrator ran \"C:\\Windows\\system32\\cmd.exe\" /c \"wbadmin delete systemstatebackup -keepVersions:0\" ",
+      "ATTACKRANGE\\Administrator ran \"C:\\Windows\\system32\\cmd.exe\" /c \"wmic.exe shadowcopy delete\" ",
+      "ATTACKRANGE\\Administrator ran bcdedit.exe  /set {default} recoveryenabled no ",
       "ATTACKRANGE\\Administrator ran vssadmin.exe  delete shadows /all /quiet "
      ],
      "correct": true

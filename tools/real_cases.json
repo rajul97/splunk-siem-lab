@@ -767,7 +767,7 @@
   "attack_techniques/T1110.003/purplesharp_remote_spray_xml/windows-security.log": "92ab741ca691f9b7308cc684864bee0b0bff1bb1e01440c4ab874a3afa3f4307",
   "attack_techniques/T1110.003/purplesharp_valid_users_ntlm_xml/windows-security.log": "e3d316fde69dc39af7cd391f9141329a2693d531facbba30a564683cbc8d941a",
   "attack_techniques/T1110/esxi_ssh_brute_force/esxi_ssh_brute_force.log": "19f8cb2e6f07b840f59333038e4c9ebf358104e8088be0c85497c711dab78e22",
-  "attack_techniques/T1490/atomic_red_team/windows-sysmon.log": "27ff454729180ee5e9936ba120121264b5752701951f22137022fd5bbd911e86",
+  "attack_techniques/T1490/atomic_red_team/windows-sysmon.log": "b2d2d3e6a15185fa73e7ace39dd57a3d499f65a462f7101b215161e1ccbb8e96",
   "attack_techniques/T1490/shadowcopy_del/wmicshadowcopydelete_sysmon.log": "b943f1ca687118745fae96c11af10a07f8d91f7b34d6c24757579ee55ad539b7",
   "attack_techniques/T1543.003/atomic_red_team/remcom_windows-system.log": "e7e1c732c173d6d3dbb114d2c2bb5fba2d336f9dd83b7bcacfcbc191183c4717",
   "attack_techniques/T1543.003/atomic_red_team/windows-system.log": "affb0f7c66423a41d62f71863990c13c538c2e91f3c2d78be6b0a3064bd1afdc",

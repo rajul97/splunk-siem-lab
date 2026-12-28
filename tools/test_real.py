@@ -38,8 +38,14 @@ def fetch(item):
     f = CACHE / path
     if not (f.exists() and hashlib.sha256(f.read_bytes()).hexdigest() == digest):
         f.parent.mkdir(parents=True, exist_ok=True)
-        with urllib.request.urlopen(SOURCE + path, timeout=120) as r:
-            data = r.read()
+        for attempt in range(5):  # the download server sometimes stops answering
+            try:
+                with urllib.request.urlopen(SOURCE + path, timeout=30) as r:
+                    data = r.read()
+                break
+            except OSError:
+                if attempt == 4:
+                    raise
         if hashlib.sha256(data).hexdigest() != digest:
             raise SystemExit(f"Checksum does not match: {path}")
         f.write_bytes(data)
@@ -47,6 +53,11 @@ def fetch(item):
 
 def load(path):
     return read((CACHE / path).read_text(encoding="utf-8", errors="replace"))
+
+
+def label(path):
+    """The Splunk source name. It includes the checksum, so another copy of a file is never mixed in."""
+    return f"{path}#{CASES['sha256'][path][:8]}"
 
 
 def offline(path):
@@ -109,32 +120,32 @@ def in_splunk(paths, url, user):
         logs = load(path)
         want[path] = {k: len(v) for k, v in logs.items() if v}
         total = sum(want[path].values())
-        if have.get(path, 0) == total:
+        if have.get(label(path), 0) == total:
             continue
-        if have.get(path, 0):
+        if have.get(label(path), 0):
             sys.exit(f"{path} is only partly loaded. Empty the {INDEX} index and run this again.")
         # Move old recordings to recent dates by whole days, so time windows stay the same.
         shift = (int(time.time()) - max(e["ts"] for v in logs.values() for e in v)) // 86400 * 86400
         for kind, rows in logs.items():
             for i in range(0, len(rows), 5000):
                 body = "".join(json.dumps({**e, "ts": e["ts"] + shift}) + "\n" for e in rows[i:i + 5000])
-                q = urllib.parse.urlencode({"index": INDEX, "sourcetype": f"soc:{kind}", "source": path, "host": "attack_data"})
+                q = urllib.parse.urlencode({"index": INDEX, "sourcetype": f"soc:{kind}", "source": label(path), "host": "attack_data"})
                 s.call("/services/receivers/stream?" + q, raw=body.encode())
     goal = sum(sum(v.values()) for v in want.values())
     end = time.time() + 120
     while True:
         have = {r["source"]: int(r["count"]) for r in s.search(f"index={INDEX} | stats count by source")}
-        if all(have.get(p, 0) == sum(want[p].values()) for p in paths) or time.time() > end:
+        if all(have.get(label(p), 0) == sum(want[p].values()) for p in paths) or time.time() > end:
             break
         time.sleep(3)
-    print(f"Events in Splunk: {sum(have.get(p, 0) for p in paths)} of {goal}")
+    print(f"Events in Splunk: {sum(have.get(label(p), 0) for p in paths)} of {goal}")
 
     def one(job):
         path, rule = job
         kind = searches[rule].split("`soc(")[1].split(")`")[0]
         if kind not in want[path]:
             return path, rule, {}
-        spl = searches[rule].replace(f"`soc({kind})`", f'index={INDEX} sourcetype="soc:{kind}" source="{path}"', 1)
+        spl = searches[rule].replace(f"`soc({kind})`", f'index={INDEX} sourcetype="soc:{kind}" source="{label(path)}"', 1)
         names = {}
         for r in s.search(spl):
             names.setdefault(r["entity"], set()).add(r["detail"][:200])
@@ -145,7 +156,7 @@ def in_splunk(paths, url, user):
         for path, rule, names in pool.map(one, [(p, r) for p in paths for r in searches]):
             found[path][rule] = sorted(names)
             detail.update({(path, rule, entity): text for entity, texts in names.items() for text in [sorted(texts)[:8]]})
-    return found, detail, all(have.get(p, 0) == sum(want[p].values()) for p in paths)
+    return found, detail, all(have.get(label(p), 0) == sum(want[p].values()) for p in paths)
 
 
 def main():
