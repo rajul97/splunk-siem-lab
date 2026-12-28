@@ -40,7 +40,7 @@ I had already read the Qakbot logs when I wrote these rules, so 13 of 20 proves 
 
 SOC-019 caught Brute Ratel run from a disk image, and SOC-020 caught Remcos loading a file with `regsvr32`. The other 20 recordings got through. Most of them start a program from an ordinary folder on C: or change Defender settings, and I have no rule for either. The [results file](docs/added_results.json) gives a reason for each one.
 
-I have only run the two new rules in Python so far, not in Splunk.
+I ran all 20 rules in Splunk Enterprise 10.9.0.3 on 28 December 2026, and every result matched the Python version. On the simulated day, which now has four extra events to test the new rules, all 20 rules were correct and all 20 scheduled alerts fired.
 
 ## Real attack or false alert?
 

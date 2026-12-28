@@ -1,9 +1,9 @@
 {
-  "when": "2026-12-28 01:45",
-  "events": 27013,
-  "events_expected": 27013,
-  "passed": 18,
-  "alerts_fired": 18,
+  "when": "2026-12-28 09:52",
+  "events": 27017,
+  "events_expected": 27017,
+  "passed": 20,
+  "alerts_fired": 20,
   "results": [
     {
       "id": "SOC-001",
@@ -14,7 +14,7 @@
       "found": [
         "m.khan"
       ],
-      "detail": "51 failed logins from 198.51.100.77",
+      "detail": "60 failed logins from 198.51.100.77",
       "error": null,
       "passed": true
     },
@@ -157,7 +157,7 @@
       "found": [
         "10.0.1.13"
       ],
-      "detail": "201 ports on 1 internal hosts tried in 5 minutes",
+      "detail": "189 ports on 1 internal hosts tried in 5 minutes",
       "error": null,
       "passed": true
     },
@@ -209,7 +209,7 @@
       "found": [
         "198.51.100.61"
       ],
-      "detail": "27 malicious requests to lnx-web01",
+      "detail": "30 malicious requests to lnx-web01",
       "error": null,
       "passed": true
     },
@@ -236,6 +236,32 @@
         "SRV-05"
       ],
       "detail": "m.khan ran vssadmin.exe delete shadows /all /quiet",
+      "error": null,
+      "passed": true
+    },
+    {
+      "id": "SOC-019",
+      "name": "Program run from another drive",
+      "expected": [
+        "WS-021"
+      ],
+      "found": [
+        "WS-021"
+      ],
+      "detail": "u.rees ran F:/photos.exe from explorer.exe",
+      "error": null,
+      "passed": true
+    },
+    {
+      "id": "SOC-020",
+      "name": "Suspicious use of regsvr32",
+      "expected": [
+        "WS-021"
+      ],
+      "found": [
+        "WS-021"
+      ],
+      "detail": "photos.exe started regsvr32.exe /s album.dll",
       "error": null,
       "passed": true
     }

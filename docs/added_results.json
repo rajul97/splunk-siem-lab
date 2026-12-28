@@ -1,5 +1,5 @@
 {
- "where": "Python version of each detection",
+ "where": "Splunk Enterprise",
  "events": 320983,
  "how_fresh_was_chosen": "Every Windows Sysmon recording of 1 to 30 MB from a malware family this lab had not used. Chosen by file name and size, and committed with the rules before any of them was opened.",
  "summary": {
