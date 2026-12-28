@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from generate import EXPECTED, VICTIM, VICTIM_HOST, VICTIM_IP, generate
-from rules import ALLOW, RULES
+from rules import ADMIN_GROUPS, ENCODED, NORMAL_PATH, NO_RECOVERY, RISKY_SERVICE, RISKY_TASK, RULES
 
 ROOT = Path(__file__).parent.parent
 BY_ID = {r["id"]: r for r in RULES}
@@ -22,66 +22,60 @@ def put(rel, text):
 
 # ---------- Sigma: the detections that need only one event ----------
 WIN = "    product: windows\n"
+
+
+def rx(pattern):
+    """The rules use forward slashes in Windows paths. Real logs use backslashes."""
+    return pattern.replace("://", "<url>").replace("/", r"\\").replace("<url>", "://")
+
+
 SIGMA = {
-    "SOC-004": (WIN + "    category: process_creation", """    selection:
-        Image|endswith: '\\powershell.exe'
-        CommandLine|re: '(?i)\\s-e(nc|ncodedcommand)?\\s+[a-z0-9+/=]{20,}'
+    "SOC-004": (WIN + "    category: process_creation", f"""    selection:
+        Image|endswith:
+            - '\\powershell.exe'
+            - '\\pwsh.exe'
+        CommandLine|re: '{ENCODED}'
     condition: selection""", "Management tools that run encoded scripts"),
+    # The second-last digit is odd when the right to read memory (0x10) is included.
     "SOC-005": (WIN + "    category: process_access", """    selection:
         TargetImage|endswith: '\\lsass.exe'
-        GrantedAccess:
-            - '0x1010'
-            - '0x1410'
-            - '0x1438'
-            - '0x1fffff'
+        GrantedAccess|re: '(?i)[13579bdf][0-9a-f]$'
     filter_main_defender:
+        SourceImage|startswith: 'C:\\ProgramData\\Microsoft\\Windows Defender\\Platform\\'
         SourceImage|endswith: '\\MsMpEng.exe'
-    condition: selection and not filter_main_defender""", "Other security products"),
+    filter_main_windows:
+        SourceImage:
+            - 'C:\\Windows\\System32\\wbem\\WmiPrvSE.exe'
+            - 'C:\\Windows\\System32\\csrss.exe'
+            - 'C:\\Windows\\System32\\wininit.exe'
+    condition: selection and not 1 of filter_main_*""", "Other security products and Task Manager"),
     "SOC-006": (WIN + "    service: security", """    selection:
         EventID:
             - 4728
             - 4732
             - 4756
         TargetUserName:
-            - 'Domain Admins'
-            - 'Enterprise Admins'
-            - 'Administrators'
-    filter_main_identity_workflow:
+""" + "".join(f"            - '{g}'\n" for g in ADMIN_GROUPS) + """    filter_main_identity_workflow:
         SubjectUserName: 'svc_iam'
     condition: selection and not filter_main_identity_workflow""", "Approved access changes"),
     "SOC-007": (WIN + "    service: security", """    selection:
         EventID: 1102
     condition: selection""", "Planned maintenance"),
-    "SOC-008": (WIN + "    service: system", """    selection:
+    "SOC-008": (WIN + "    service: system", f"""    selection:
         Provider_Name: 'Service Control Manager'
         EventID: 7045
-        ImagePath|contains:
-            - '\\Temp\\'
-            - '\\Users\\Public\\'
-            - '\\AppData\\'
-    condition: selection""", "Installers that unpack to a temporary folder"),
-    "SOC-009": (WIN + "    service: security", """    selection:
+    selection_risky:
+        ImagePath|re: '{rx(RISKY_SERVICE)}'
+    filter_main_normal_path:
+        ImagePath|re: '{rx(NORMAL_PATH)}'
+    condition: selection and (selection_risky or not filter_main_normal_path)""", "Software installed outside the normal program folders"),
+    "SOC-009": (WIN + "    service: security", f"""    selection:
         EventID: 4698
-        TaskContent|contains:
-            - '\\Temp\\'
-            - '\\Users\\Public\\'
-            - '\\AppData\\'
+        TaskContent|re: '{rx(RISKY_TASK)}'
     condition: selection""", "Per-user software updaters"),
-    "SOC-018": (WIN + "    category: process_creation", """    selection_vssadmin:
-        CommandLine|contains|all:
-            - 'vssadmin'
-            - 'delete'
-            - 'shadows'
-    selection_wbadmin:
-        CommandLine|contains|all:
-            - 'wbadmin'
-            - 'delete'
-            - 'catalog'
-    selection_bcdedit:
-        CommandLine|contains|all:
-            - 'recoveryenabled'
-            - 'no'
-    condition: 1 of selection_*""", "Backup software maintenance"),
+    "SOC-018": (WIN + "    category: process_creation", f"""    selection:
+        CommandLine|re: '{NO_RECOVERY}'
+    condition: selection""", "Backup software maintenance"),
 }
 for rid, (source, detection, fp) in SIGMA.items():
     r = BY_ID[rid]
@@ -213,53 +207,16 @@ The VPN accepted a password alone, with no second factor and no lockout after 60
 - 198.51.100.61 sent 30 injection and path traversal requests to lnx-web01 (SOC-016). Some returned status 200, so the web application needs checking.
 """)
 
-# ---------- visual report ----------
-live_file = ROOT / "results/live.json"
-live = json.loads(live_file.read_text(encoding="utf-8")) if live_file.exists() else None
+# ---------- case page ----------
+data = {
+    "real": json.loads((ROOT / "docs/real_results.json").read_text(encoding="utf-8")),
+    "rules": {r["id"]: {"name": r["name"], "mitre": r["mitre"]} for r in RULES},
+}
+sims = "".join(f"""<details name="step"{' open' if n == 0 else ''}><summary><time>{clock(t)}</time><span>{escape(x)}</span></summary>
+<div><p><b>{escape(BY_ID[i]['name'])}</b> ({i}, ATT&amp;CK {BY_ID[i]['mitre']}), severity {BY_ID[i]['sev']}</p>
+<p>First step for the analyst: {escape(BY_ID[i]['action'][0].lower() + BY_ID[i]['action'][1:])}</p>
+<pre tabindex="0" aria-label="Splunk search for {i}"><code>{escape(BY_ID[i]['spl'].replace(' | ', chr(10) + '| '))}</code></pre></div></details>""" for n, (i, t, x) in enumerate(steps))
+page = (Path(__file__).parent / "case_page.html").read_text(encoding="utf-8")
+put("case/index.html", page.replace("{{STEPS}}", sims).replace("{{DATA}}", json.dumps(data).replace("<", "\\u003c")))
 passed = sum(got[k] == v for k, v in EXPECTED.items())
-if live:
-    status = f"Run in Splunk on {live['when']}: {live['passed']} of {len(live['results'])} detections gave exactly the expected result."
-else:
-    status = "Not yet run in Splunk. The results below come from the Python test version of each rule."
-live_ok = {r["id"]: r["passed"] for r in live["results"]} if live else {}
-total = sum(len(v) for v in logs.values())
-
-
-def result(i):
-    if live:
-        return "Correct in Splunk" if live_ok.get(i) else "Failed in Splunk"
-    return "Correct in Python test" if got[i] == EXPECTED[i] else "Failed in Python test"
-
-
-tl = "".join(f"<li class='{BY_ID[i]['sev']}'><time>{clock(t)}</time><p>{escape(x)}</p><small>{i} · {BY_ID[i]['mitre']}</small></li>"
-             for i, t, x in steps)
-rt = "".join(f"<tr><td>{r['id']}</td><td>{escape(r['name'])}</td><td class='{r['sev']}'>{r['sev'].title()}</td>"
-             f"<td>{r['mitre']}</td><td>{r['tactic']}</td><td>{escape(', '.join(got[r['id']]))}</td><td>{result(r['id'])}</td></tr>" for r in RULES)
-al = "".join(f"<li><b>{escape(v)}</b>: {escape(w)}</li>" for _, v, w in ALLOW)
-put("report.html", f"""<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Splunk SOC lab report</title><style>
-:root{{--ink:#17212b;--soft:#526170;--line:#d5dce3;--bg:#f6f8fa;--card:#fff;--critical:#b03024;--high:#9a5b00;--medium:#24608f}}
-@media(prefers-color-scheme:dark){{:root{{--ink:#e8edf2;--soft:#a3b0bd;--line:#33404c;--bg:#12181e;--card:#1a222a;--critical:#ff8a7d;--high:#f0b04f;--medium:#7fbcf0}}}}
-*{{box-sizing:border-box}}body{{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,sans-serif}}
-main{{max-width:1080px;margin:auto;padding:40px 20px 64px}}h1{{font-size:34px;line-height:1.2;margin:0 0 8px}}h2{{margin:44px 0 12px;font-size:22px}}
-.lead{{color:var(--soft);max-width:68ch;margin:0 0 20px}}.status{{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:14px 16px}}
-dl{{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:20px 0}}dl div{{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px}}
-dt{{color:var(--soft);font-size:14px}}dd{{margin:0;font-size:28px;font-weight:600;font-variant-numeric:tabular-nums}}
-ol{{list-style:none;margin:0;padding:0}}ol li{{display:grid;grid-template-columns:72px 1fr auto;gap:16px;padding:10px 0;border-bottom:1px solid var(--line);align-items:baseline}}
-ol p{{margin:0}}time{{font-variant-numeric:tabular-nums;font-weight:600}}ol .critical time,td.critical{{color:var(--critical)}}ol .high time,td.high{{color:var(--high)}}ol .medium time,td.medium{{color:var(--medium)}}
-td.critical,td.high,td.medium{{font-weight:600}}small{{color:var(--soft)}}.wrap{{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--card)}}
-table{{border-collapse:collapse;width:100%;font-size:14px}}th,td{{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}}th{{color:var(--soft)}}tr:last-child td{{border:0}}
-@media(max-width:600px){{ol li{{grid-template-columns:64px 1fr}}ol small{{grid-column:2}}}}
-</style></head><body><main>
-<h1>Splunk SOC lab report</h1>
-<p class="lead">A Splunk app that finds one full attack, from a guessed VPN password to data theft, inside a day of normal office activity. All logs are simulated.</p>
-<p class="status">{escape(status)}</p>
-<dl><div><dt>Log events</dt><dd>{total:,}</dd></div><div><dt>Detections</dt><dd>{len(RULES)}</dd></div>
-<div><dt>ATT&amp;CK techniques</dt><dd>{len(techs)}</dd></div><div><dt>Correct in Python test</dt><dd>{passed} of {len(RULES)}</dd></div></dl>
-<h2>What the attacker did</h2><p class="lead">Hours and minutes after the first attack event. Colour shows severity: red is critical, amber is high, blue is medium.</p><ol>{tl}</ol>
-<h2>Detections</h2><div class="wrap"><table><thead><tr><th>ID</th><th>Detection</th><th>Severity</th><th>ATT&amp;CK</th><th>Tactic</th><th>Found</th><th>Result</th></tr></thead><tbody>{rt}</tbody></table></div>
-<h2>Approved activity that must not alert</h2><ul>{al}</ul>
-<h2>Limits</h2><p class="lead">The data was written for this lab, so these results do not predict the false positive rate in a real company. The alert limits would need tuning on real logs first.</p>
-</main></body></html>""")
 print("Sigma rules:", len(SIGMA), "| techniques:", len(techs), "| Python test:", passed, "of", len(RULES))

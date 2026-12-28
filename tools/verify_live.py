@@ -85,6 +85,13 @@ def main():
     passed = sum(r["passed"] for r in results)
     fired = None
     if a.wait_alerts:
+        # A repeat alert is paused for 24 hours. Splunk remembers that even after setup.ps1 empties the alerts,
+        # so end the pause for rules that have no finding.
+        have_finding = {r["search_name"] for r in run("index=soc_alerts | stats count by search_name")}
+        for r in RULES:
+            if f"{r['id']} {r['name']}" not in have_finding:
+                name = urllib.parse.quote(f"{r['id']} {r['name']}")
+                call(f"{NS}/saved/searches/{name}/suppress", {"expiration": "0"})
         print("Waiting for the scheduled alerts (they run every 5 minutes)...")
         end = time.time() + a.wait_alerts
         while True:

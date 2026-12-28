@@ -15,3 +15,15 @@ jobs:
       - run: python tools/test_offline.py
       - run: pip install sigma-cli
       - run: sigma check --fail-on-error sigma
+  recorded-attacks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/cache@v4
+        with:
+          path: results/attack_data
+          key: attack-data-${{ hashFiles('tools/real_cases.json') }}
+      - run: python tools/test_real.py

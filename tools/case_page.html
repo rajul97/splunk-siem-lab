@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Splunk detections tested on real malware recordings | Rajul Gupta</title>
+<meta name="description" content="18 Splunk detections tested on 53 recorded attacks. On 20 malware recordings the rules had never seen, they caught 11. See what fired, what was missed and why.">
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Archivo;src:url(fonts/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:"Plex Sans";src:url(fonts/plex-sans.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Plex Sans";src:url(fonts/plex-sans-bold.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Plex Mono";src:url(fonts/plex-mono.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light;--ink:#141b17;--soft:#526058;--line:#cfd9d1;--pale:#eaf1eb;--mint:#bfe3cd;--deep:#12392a;--red:#b41722;--gut:clamp(1.1rem,4.5vw,4.5rem)}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--ink);font:1.0625rem/1.6 "Plex Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;font-weight:600;letter-spacing:-.03em;line-height:1.04;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.4rem,5.4vw,4.8rem);max-width:22ch;letter-spacing:-.04em}h2{font-size:clamp(2rem,4.2vw,3.4rem);max-width:20ch}h3{font-size:1.5rem;letter-spacing:-.02em;line-height:1.15}
+p{margin:0;max-width:62ch}p+p{margin-top:1em}a{color:inherit;text-underline-offset:.22em}b{font-weight:600}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+header{padding:1rem var(--gut)}header a{display:inline-block;padding:.6rem 0;font-weight:600}
+.open{padding:clamp(1.5rem,4vw,3.5rem) var(--gut) clamp(2.5rem,5vw,4rem)}.open p{margin-top:1.4rem;font-size:clamp(1.1rem,1.5vw,1.25rem)}
+.board{background:var(--mint);padding:clamp(1.8rem,4vw,3.6rem) var(--gut);display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:2rem 4vw;align-items:start}
+.sets{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.sets button{font:600 1rem/1.2 "Plex Sans",sans-serif;min-height:2.75rem;padding:.5rem 1.2rem;border:1.5px solid var(--ink);border-radius:99px;background:none;color:inherit;cursor:pointer}
+.sets button:hover{background:#d6eedf}.sets button[aria-pressed=true]{background:var(--ink);color:#fff}
+.names{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.15rem 1.5rem}
+.names button{font:600 clamp(1.35rem,2.5vw,2.15rem)/1.12 Archivo,sans-serif;letter-spacing:-.03em;text-align:left;background:none;border:0;border-bottom:3px solid transparent;color:inherit;padding:.3rem 0;cursor:pointer}
+.tuning .names button{font-size:clamp(1.15rem,1.7vw,1.45rem)}
+.names button:hover{border-color:#7fb497}.names button[aria-pressed=true]{border-color:currentColor}
+.names .miss{color:var(--red)}.names small{font:400 .95rem/1 "Plex Sans",sans-serif;letter-spacing:0;margin-left:.4rem}
+.file{background:#fff;padding:clamp(1.2rem,2.4vw,2rem);position:sticky;top:1rem}.file>p{margin-top:.8rem}.file ul{list-style:none;margin:1rem 0 0;padding:0}.file li{border-top:1px solid var(--line);padding:.8rem 0}
+.file li span{display:block}.file code{display:block;font:.88rem/1.55 "Plex Mono",monospace;overflow-wrap:anywhere;margin-top:.35rem}.bad{color:var(--red);font-weight:600}.good{color:#1c6b45;font-weight:600}
+section{padding:clamp(3.5rem,8vw,7rem) var(--gut)}section>p{margin-top:1.2rem}
+.scroll{overflow-x:auto;margin-top:2rem}table{border-collapse:collapse;width:100%;max-width:70rem;text-align:left;line-height:1.4}th,td{padding:.8rem 1.4rem .8rem 0;border-top:1px solid var(--line);vertical-align:top;font-weight:400}thead th{border:0;color:var(--soft)}tbody th{font-weight:600}
+.score{max-width:46rem}.score td{font:600 1.5rem/1.2 Archivo,sans-serif}
+.pale{background:var(--pale)}
+.steps{margin-top:2.2rem;max-width:70rem}details{border-top:1px solid #b9c9bd}summary{display:grid;grid-template-columns:5.2rem minmax(0,1fr);gap:1rem;padding:.85rem 0;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+summary:hover span{text-decoration:underline;text-underline-offset:.22em}time{font-weight:600;font-variant-numeric:tabular-nums}details[open] summary{font-weight:600}details>div{padding:0 0 1.6rem 6.2rem}
+pre{margin:1rem 0 0;padding:1.1rem 1.3rem;background:var(--deep);color:#eef7f0;overflow-x:auto;font:.92rem/1.65 "Plex Mono",monospace}
+img{display:block;width:100%;height:auto;max-width:70rem;margin-top:2rem}figure{margin:0}figcaption{margin-top:.8rem;color:var(--soft);max-width:62ch}
+.limits ul{margin:1.4rem 0 0;padding-left:1.2rem;max-width:64ch}.limits li{margin-top:.6rem}
+footer{background:var(--deep);color:#eef7f0;padding:clamp(3rem,6vw,5rem) var(--gut)}footer h2{max-width:24ch}footer ul{list-style:none;padding:0;margin:1.8rem 0 0;display:flex;flex-wrap:wrap;gap:.4rem 2rem}footer a{display:inline-block;padding:.5rem 0;font-weight:600}footer p{margin-top:2rem;color:#bcd2c4}footer :focus-visible,pre:focus-visible{outline-color:#8fe3b4}
+@media(max-width:850px){.board{grid-template-columns:minmax(0,1fr)}.file{position:static;margin:.6rem 0 1rem}.names li:has(.file){width:100%}details>div{padding-left:0}summary{grid-template-columns:4.2rem minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<header><a href="https://rajul97.github.io/">Rajul Gupta</a></header>
+<main>
+<div class="open"><h1>My Splunk rules caught 11 of 20 malware recordings they had never seen</h1>
+<p>I wrote 18 detections, improved them on 33 recorded attacks, then locked them. Only after that did I open 20 recordings of ransomware, trojans and wipers. Choose a name to see what fired, or why nothing did.</p></div>
+<div class="board" id="board">
+<div class="sets" role="group" aria-label="Choose which recordings to show"><button type="button" data-set="unseen" aria-pressed="true">20 unseen malware recordings</button><button type="button" data-set="tuning" aria-pressed="false">33 recordings used for tuning</button></div>
+<ul class="names" id="names"></ul>
+<div class="file" id="file" aria-live="polite"><noscript>This part needs JavaScript. The same results are in docs/real_results.json on GitHub.</noscript></div>
+</div>
+
+<section><h2>What the recorded attacks changed</h2>
+<p>The first version was perfect on logs I had generated myself. Recorded attacks showed where it only looked perfect.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Changes to the rules"><table><thead><tr><th scope="col">Detection</th><th scope="col">What went wrong</th><th scope="col">What I changed</th></tr></thead><tbody>
+<tr><th scope="row">Password spray</th><td>Windows often records no address for a failed login, so the alert pointed at nobody.</td><td>It names the computer when there is no address.</td></tr>
+<tr><th scope="row">Reading passwords from LSASS</th><td>It knew four access codes. It also raised an alert for a normal Windows service.</td><td>It checks the permission to read memory, which covers every code, and skips approved programs by full path.</td></tr>
+<tr><th scope="row">New services</th><td>It checked three folders. Attack tools ran from the desktop and from C:\.</td><td>It reports any service outside the normal program folders.</td></tr>
+<tr><th scope="row">Port scan</th><td>It counted ports, so a scan of one port on 255 computers got through.</td><td>It counts computers too.</td></tr>
+<tr><th scope="row">Backup deletion</th><td>It missed shadow copies deleted with WMIC.</td><td>It covers WMIC and PowerShell too, and more wbadmin commands.</td></tr>
+</tbody></table></div>
+<div class="scroll" tabindex="0" role="region" aria-label="Results before and after"><table class="score"><thead><tr><th scope="col">Caught, and false alerts</th><th scope="col">First version</th><th scope="col">Improved version</th></tr></thead><tbody id="score"></tbody></table></div>
+<p>The tuning score is flattering, because I changed the rules while looking at those recordings. The unseen score is the fair one.</p></section>
+
+<section class="pale"><h2>One full attack, step by step</h2>
+<p>I also generated a day of office logs, 27,013 events, with one attack hidden inside. All 18 rules found their part of it in Splunk with no false alerts. This attack is simulated. Open a step to see the search that found it. Times are hours and minutes from the first attack event.</p>
+<div class="steps">{{STEPS}}</div></section>
+
+<section><h2>What an analyst sees</h2><figure><img src="overview.png" width="1440" height="1390" loading="lazy" alt="Splunk dashboard with 18 findings from the simulated attack and the riskiest accounts and computers listed first"><figcaption>The overview in Splunk, on the simulated day. Scores add up for each account or computer, so the riskiest one comes first.</figcaption></figure></section>
+
+<section class="limits pale"><h2>What this does not prove</h2><ul>
+<li>A recording counts as caught when at least one rule gives a correct alert. It does not mean every step of the attack was found.</li>
+<li>False alerts are counted per rule and computer. If a rule is right about a computer once, extra alerts there are not counted. In the Olympic Destroyer recording, the LSASS rule also reported Procmon, a normal admin tool.</li>
+<li>Some recordings simulate what a malware family does, without the malware itself.</li>
+<li>The recordings come from test labs. They say little about how many false alerts a busy company would get.</li>
+<li>I have not changed the rules since the unseen test. The next gaps to close are file encryption, new drivers and file share activity.</li></ul></section>
+</main>
+<footer><h2>Check the work yourself</h2><ul><li><a href="https://github.com/rajul97/splunk-siem-lab">Code and rules on GitHub</a></li><li><a href="https://github.com/rajul97/splunk-siem-lab/blob/main/docs/real_results.json">Full test results</a></li><li><a href="https://github.com/rajul97/splunk-siem-lab/blob/main/docs/incident_report.md">Incident report</a></li><li><a href="https://rajul97.github.io/">More of my projects</a></li></ul>
+<p>Attack recordings: <a href="https://github.com/splunk/attack_data">Splunk attack_data</a>, Apache 2.0 licence. This is a personal project and is not linked to Splunk.</p></footer>
+<script>
+const D={{DATA}},$=id=>document.getElementById(id),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const narrow=matchMedia('(max-width:850px)');
+function show(r,b){document.querySelectorAll('#names button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  const f=$('file');(narrow.matches?b.parentNode:$('board')).append(f);f.replaceChildren(el('h3','',r.name),el('p',r.caught?'good':'bad',r.caught?'Caught':'Missed'));
+  if(r.note)f.append(el('p','',r.note));
+  if(r.evidence.length){const u=el('ul');for(const e of r.evidence){const l=el('li');l.append(el('b','',D.rules[e.rule].name),el('span',e.correct?'':'bad',(e.correct?'':'False alert, ')+'on '+e.entity));for(const d of e.details)l.append(el('code','',d));u.append(l)}f.append(u)}
+  else f.append(el('p','','No rule fired.'))}
+function board(s){$('board').classList.toggle('tuning',s==='tuning');document.querySelectorAll('[data-set]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.set===s));
+  const n=$('names');$('board').append($('file'));n.replaceChildren();D.real.results.filter(r=>r.set===s).forEach((r,i)=>{const l=el('li'),b=el('button',r.caught?'':'miss',r.name);b.type='button';if(!r.caught)b.append(el('small','','missed'));b.onclick=()=>show(r,b);l.append(b);n.append(l);if(!i)show(r,b)})}
+document.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>board(b.dataset.set));
+for(const[k,t]of[['unseen','20 unseen recordings'],['tuning','33 tuning recordings']]){const r=el('tr'),h=el('th','',t);h.scope='row';r.append(h);for(const v of[D.real.before[k],D.real.summary[k]])r.append(el('td','',`${v.caught} caught, ${v.false_alerts} false`));$('score').append(r)}
+narrow.onchange=()=>board(document.querySelector('[data-set][aria-pressed=true]').dataset.set);
+board('unseen');
+</script></body></html>

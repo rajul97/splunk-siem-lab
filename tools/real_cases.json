@@ -1,0 +1,805 @@
+{
+ "source": "https://github.com/splunk/attack_data",
+ "licence": "Apache-2.0",
+ "commit": "5950536c6392deaf5332da997ce41c48f4ac4e05",
+ "published": {
+  "tuning": {
+   "recordings": 33,
+   "caught": 29,
+   "false_alerts": 1
+  },
+  "unseen": {
+   "recordings": 20,
+   "caught": 11,
+   "false_alerts": 1
+  }
+ },
+ "before": {
+  "tuning": {
+   "recordings": 33,
+   "caught": 16,
+   "false_alerts": 4
+  },
+  "unseen": {
+   "recordings": 20,
+   "caught": 9,
+   "false_alerts": 4
+  }
+ },
+ "cases": [
+  {
+   "set": "tuning",
+   "name": "Password spray on a Windows computer",
+   "rule": "SOC-002",
+   "files": [
+    "attack_techniques/T1110.003/generic_password_spray/password_spray_attack.log"
+   ],
+   "real": {
+    "SOC-002": [
+     "VICTIM-PC"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "set": "tuning",
+   "name": "PurpleSharp spray, accounts that do not exist",
+   "rule": "SOC-002",
+   "files": [
+    "attack_techniques/T1110.003/purplesharp_invalid_users_ntlm_xml/windows-security.log"
+   ],
+   "real": {
+    "SOC-002": [
+     "win-host-mvelazco-02713-447.attackrange.local"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "set": "tuning",
+   "name": "PurpleSharp spray, real accounts",
+   "rule": "SOC-002",
+   "files": [
+    "attack_techniques/T1110.003/purplesharp_valid_users_ntlm_xml/windows-security.log"
+   ],
+   "real": {
+    "SOC-002": [
+     "win-host-mvelazco-02713-447.attackrange.local"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "set": "tuning",
+   "name": "PurpleSharp spray from one process",
+   "rule": "SOC-002",
+   "files": [
+    "attack_techniques/T1110.003/purplesharp_multiple_users_from_process_xml/windows-security.log"
+   ],
+   "real": {
+    "SOC-002": [
+     "win-host-mvelazco-02713-447.attackrange.local"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "set": "tuning",
+   "name": "PurpleSharp remote spray",
+   "rule": "SOC-002",
+   "files": [
+    "attack_techniques/T1110.003/purplesharp_remote_spray_xml/windows-security.log"
+   ],
+   "real": {
+    "SOC-002": [
+     "10.0.1.15"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "set": "tuning",
+   "name": "SSH password guessing on VMware ESXi",
+   "rule": "SOC-011",
+   "files": [
+    "attack_techniques/T1110/esxi_ssh_brute_force/esxi_ssh_brute_force.log"
+   ],
+   "real": {
+    "SOC-011": [
+     "192.168.196.95"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "set": "tuning",
+   "name": "Encoded PowerShell started from Explorer",
+   "rule": "SOC-004",
+   "files": [
+    "attack_techniques/T1059.001/encoded_powershell/explorer_spawns_windows-sysmon.log"
+   ],
+   "real": {
+    "SOC-004": [
+     "ar-win-3"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "set": "tuning",
+   "name": "Encoded PowerShell hidden behind spaces",
+   "rule": "SOC-004",
+   "files": [
+    "attack_techniques/T1059.001/encoded_powershell/padded_windows-sysmon.log"
+   ],
+   "real": {
+    "SOC-004": [
+     "ar-win-3"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "set": "tuning",
+   "name": "Encoded PowerShell from a command prompt",
+   "rule": "SOC-004",
+   "files": [
+    "attack_techniques/T1059.001/encoded_powershell/windows-sysmon.log"
+   ],
+   "real": {
+    "SOC-004": [
+     "win-dc-397.attackrange.local"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "set": "tuning",
+   "name": "LSASS dump with ProcDump, Dumpert and Task Manager",
+   "rule": "SOC-005",
+   "files": [
+    "attack_techniques/T1003.001/atomic_red_team/windows-sysmon.log"
+   ],
+   "real": {
+    "SOC-005": [
+     "win-dc-262.attackrange.local",
+     "win-dc-807.attackrange.local"
+    ],
+    "SOC-004": [
+     "win-dc-807.attackrange.local"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "set": "tuning",
+   "name": "LSASS read with Mimikatz and xordump",
+   "rule": "SOC-005",
+   "files": [
+    "attack_techniques/T1003.001/atomic_red_team/windows-sysmon_creddump.log"
+   ],
+   "real": {
+    "SOC-005": [
+     "win-dc-137.attackrange.local"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "set": "tuning",
+   "name": "LSASS dump with createdump",
+   "rule": "SOC-005",
+   "files": [
+    "attack_techniques/T1003.001/atomic_red_team/createdump_windows-sysmon.log"
+   ],
+   "real": {
+    "SOC-005": [
+     "win-host-mhaag-attack-range-622"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "set": "tuning",
+   "name": "Account added to DnsAdmins",
+   "rule": "SOC-006",
+   "files": [
+    "attack_techniques/T1098/dnsadmins_member_added/windows-security.log"
+   ],
+   "real": {
+    "SOC-006": [
+     "Administrator"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "set": "tuning",
+   "name": "Accounts added to Domain Admins",
+   "rule": "SOC-006",
+   "files": [
+    "attack_techniques/T1098/account_manipulation/xml-windows-security.log"
+   ],
+   "real": {
+    "SOC-006": [
+     "Administrator",
+     "unpriv2"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "set": "tuning",
+   "name": "Security log cleared by Atomic Red Team",
+   "rule": "SOC-007",
+   "files": [
+    "attack_techniques/T1070.001/atomic_red_team/windows-security.log"
+   ],
+   "real": {
+    "SOC-007": [
+     "win-dc-1796611.attackrange.local"
+    ]
+   },
+   "note": "The false alert is Windows filling its own admin groups while the domain is first created."
+  },
+  {
+   "set": "tuning",
+   "name": "Security log cleared on a domain controller",
+   "rule": "SOC-007",
+   "files": [
+    "attack_techniques/T1070.001/windows_event_log_cleared/windows-security.log"
+   ],
+   "real": {
+    "SOC-007": [
+     "ar-win-dc.attackrange.local"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "set": "tuning",
+   "name": "Services installed by Atomic Red Team",
+   "rule": "SOC-008",
+   "files": [
+    "attack_techniques/T1543.003/atomic_red_team/windows-system.log"
+   ],
+   "real": {
+    "SOC-008": [
+     "win-dc-61.attackrange.local"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "set": "tuning",
+   "name": "RemCom remote control service",
+   "rule": "SOC-008",
+   "files": [
+    "attack_techniques/T1543.003/atomic_red_team/remcom_windows-system.log"
+   ],
+   "real": {
+    "SOC-008": [
+     "mswin-ADFS.attackrange.local",
+     "mswin-server.attackrange.local"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "set": "tuning",
+   "name": "Service that runs from C:\\",
+   "rule": "SOC-008",
+   "files": [
+    "attack_techniques/T1543.003/lateral_movement_suspicious_path/windows-system.log"
+   ],
+   "real": {
+    "SOC-008": [
+     "win-host-987.attackrange.local"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "set": "tuning",
+   "name": "KrbRelayUp privilege escalation",
+   "rule": "SOC-008",
+   "files": [
+    "attack_techniques/T1543.003/krbrelayup/windows-system.log"
+   ],
+   "real": {
+    "SOC-008": [
+     "win-host-987.attackrange.local"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "set": "tuning",
+   "name": "Fake Microsoft task in a public folder",
+   "rule": "SOC-009",
+   "files": [
+    "attack_techniques/T1053.005/taskschedule/windows-security-publicpath.log"
+   ],
+   "real": {
+    "SOC-009": [
+     "win-dc-877.attackrange.local",
+     "win-host-194.attackrange.local"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "set": "tuning",
+   "name": "The same task among normal Office tasks",
+   "rule": "SOC-009",
+   "files": [
+    "attack_techniques/T1053.005/taskschedule/windows-security.log"
+   ],
+   "real": {
+    "SOC-009": [
+     "win-dc-877.attackrange.local",
+     "win-host-194.attackrange.local"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "set": "tuning",
+   "name": "TrickBot and mshta scheduled tasks",
+   "rule": "SOC-009",
+   "files": [
+    "attack_techniques/T1053.005/tasksched/windows-security.log"
+   ],
+   "real": {
+    "SOC-009": [
+     "win-host-797.attackrange.local"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "set": "tuning",
+   "name": "Task with a known bad name",
+   "rule": "SOC-009",
+   "files": [
+    "attack_techniques/T1053.005/winevent_scheduled_task_with_suspect_name/windows-xml.log"
+   ],
+   "real": {
+    "SOC-009": [
+     "VICTIM_PC.ATTACK_RANGE.LAN"
+    ]
+   },
+   "note": "The task runs calc.exe. Only its name is suspicious, and no rule checks names."
+  },
+  {
+   "set": "tuning",
+   "name": "Kerberoasting with Rubeus",
+   "rule": "SOC-010",
+   "files": [
+    "attack_techniques/T1558.003/rubeus/windows-security.log"
+   ],
+   "real": {
+    "SOC-010": [
+     "Administrator"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "set": "tuning",
+   "name": "Many Kerberos service tickets",
+   "rule": "SOC-010",
+   "files": [
+    "attack_techniques/T1558.003/unusual_number_of_kerberos_service_tickets_requested/windows-xml.log"
+   ],
+   "real": {
+    "SOC-010": [
+     "AR-WIN-2$"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "set": "tuning",
+   "name": "Kerberoasting one account",
+   "rule": "SOC-010",
+   "files": [
+    "attack_techniques/T1558.003/kerberoasting_spn_request_with_rc4_encryption/windows-xml.log"
+   ],
+   "real": {
+    "SOC-010": [
+     "Administrator"
+    ]
+   },
+   "note": "One ticket request looks normal. The rule needs five services in ten minutes."
+  },
+  {
+   "set": "tuning",
+   "name": "Nmap scan of every port on one computer",
+   "rule": "SOC-012",
+   "files": [
+    "attack_techniques/T1046/nmap/vertical.log"
+   ],
+   "real": {
+    "SOC-012": [
+     "10.0.1.30"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "set": "tuning",
+   "name": "Nmap scan of one port on 255 computers",
+   "rule": "SOC-012",
+   "files": [
+    "attack_techniques/T1046/nmap/horizontal.log"
+   ],
+   "real": {
+    "SOC-012": [
+     "10.0.1.30"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "set": "tuning",
+   "name": "Advanced Port Scanner",
+   "rule": "SOC-012",
+   "files": [
+    "attack_techniques/T1046/advanced_ip_port_scanner/advanced_ip_port_scanner.log"
+   ],
+   "real": {
+    "SOC-012": [
+     "ar-win-1"
+    ]
+   },
+   "note": "The recording has no firewall logs, which this rule needs."
+  },
+  {
+   "set": "tuning",
+   "name": "DNS name used in a Kerberos relay attack",
+   "rule": "SOC-014",
+   "files": [
+    "attack_techniques/T1071.004/long_dns_query/dns-sysmon.log"
+   ],
+   "real": {
+    "SOC-014": [
+     "WIN10-21H1.attackrange.local"
+    ]
+   },
+   "note": "Two long names only. The rule looks for tunnels with 100 or more."
+  },
+  {
+   "set": "tuning",
+   "name": "Shadow copies deleted with vssadmin",
+   "rule": "SOC-018",
+   "files": [
+    "attack_techniques/T1490/atomic_red_team/windows-sysmon.log"
+   ],
+   "real": {
+    "SOC-018": [
+     "win-dc-770.attackrange.local"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "set": "tuning",
+   "name": "Shadow copies deleted with WMIC",
+   "rule": "SOC-018",
+   "files": [
+    "attack_techniques/T1490/shadowcopy_del/wmicshadowcopydelete_sysmon.log"
+   ],
+   "real": {
+    "SOC-018": [
+     "ar-win-3"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "set": "unseen",
+   "name": "Ryuk ransomware",
+   "files": [
+    "malware/ryuk/windows-sysmon.log"
+   ],
+   "real": {
+    "SOC-005": [
+     "win-client-4137150"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "set": "unseen",
+   "name": "REvil ransomware, infection",
+   "files": [
+    "malware/revil/inf1/windows-sysmon.log"
+   ],
+   "real": {
+    "SOC-004": [
+     "win-dc-410.attackrange.local"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "set": "unseen",
+   "name": "REvil ransomware, services",
+   "files": [
+    "malware/revil/inf3/windows-system.log"
+   ],
+   "real": {},
+   "note": "Services named after backup and security products run calc.exe. No rule checks service names."
+  },
+  {
+   "set": "unseen",
+   "name": "REvil ransomware, Defender side-loading",
+   "files": [
+    "malware/revil/msmpeng_side/windows-sysmon.log"
+   ],
+   "real": {},
+   "note": "The malware file is placed next to a trusted Defender program that loads it. No rule covers this trick."
+  },
+  {
+   "set": "unseen",
+   "name": "Conti with Cobalt Strike",
+   "files": [
+    "malware/conti/conti-cobalt/windows-security.log",
+    "malware/conti/conti-cobalt/windows-sysmon.log"
+   ],
+   "real": {
+    "SOC-005": [
+     "win-dc-58.attackrange.local"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "set": "unseen",
+   "name": "Conti leaked playbook",
+   "files": [
+    "malware/conti/conti_leak/windows-security.log",
+    "malware/conti/conti_leak/windows-sysmon.log"
+   ],
+   "real": {},
+   "note": "Software is removed silently with msiexec. No rule covers that."
+  },
+  {
+   "set": "unseen",
+   "name": "Conti ransomware, encryption",
+   "files": [
+    "malware/conti/inf1/windows-sysmon.log"
+   ],
+   "real": {},
+   "note": "The program only encrypts files. No rule watches for mass file changes."
+  },
+  {
+   "set": "unseen",
+   "name": "Clop ransomware",
+   "files": [
+    "malware/clop/clop_a/windows-system.log"
+   ],
+   "real": {
+    "SOC-008": [
+     "win-dc-983.attackrange.local"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "set": "unseen",
+   "name": "LockBit ransomware",
+   "files": [
+    "malware/lockbit_ransomware/sysmon.log"
+   ],
+   "real": {
+    "SOC-005": [
+     "win-dc-ctus-attack-range-221.attackrange.local"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "set": "unseen",
+   "name": "Prestige ransomware",
+   "files": [
+    "malware/prestige_ransomware/sysmon.log"
+   ],
+   "real": {
+    "SOC-018": [
+     "win-dc-ctus-attack-range-478.attackrange.local"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "set": "unseen",
+   "name": "Chaos ransomware",
+   "files": [
+    "malware/chaos_ransomware/sysmon.log"
+   ],
+   "real": {
+    "SOC-005": [
+     "win-dc-ctus-attack-range-661.attackrange.local"
+    ],
+    "SOC-018": [
+     "win-dc-ctus-attack-range-661.attackrange.local"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "set": "unseen",
+   "name": "Chaos ransomware, spreading to drives",
+   "files": [
+    "malware/chaos_ransomware/spread_in_root_drives/sysmon.log"
+   ],
+   "real": {
+    "SOC-005": [
+     "win-dc-ctus-attack-range-141.attackrange.local"
+    ],
+    "SOC-018": [
+     "win-dc-ctus-attack-range-141.attackrange.local"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "set": "unseen",
+   "name": "Ransomware techniques, simulated",
+   "files": [
+    "malware/ransomware_ttp/data2/windows-security.log",
+    "malware/ransomware_ttp/data2/windows-sysmon.log"
+   ],
+   "real": {
+    "SOC-018": [
+     "win-dc-385.attackrange.local"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "set": "unseen",
+   "name": "Olympic Destroyer",
+   "files": [
+    "malware/olympic_destroyer/security.log",
+    "malware/olympic_destroyer/sysmon.log",
+    "malware/olympic_destroyer/system.log"
+   ],
+   "real": {
+    "SOC-001": [
+     "administrator"
+    ],
+    "SOC-005": [
+     "win-dc-tcontreras-attack-range-173.attackrange.local"
+    ],
+    "SOC-007": [
+     "win-dc-tcontreras-attack-range-173.attackrange.local"
+    ],
+    "SOC-018": [
+     "win-dc-tcontreras-attack-range-173.attackrange.local"
+    ]
+   },
+   "note": "The brute force came from an internet address and is separate from the malware."
+  },
+  {
+   "set": "unseen",
+   "name": "HermeticWiper",
+   "files": [
+    "malware/hermetic_wiper/sysmon.log"
+   ],
+   "real": {},
+   "note": "It loads a disk driver to wipe data. No rule covers new drivers."
+  },
+  {
+   "set": "unseen",
+   "name": "TrickBot, spreading over shares",
+   "files": [
+    "malware/trickbot/exe_smbshare/windows-security.log"
+   ],
+   "real": {},
+   "note": "File share events are in the recording, but the lab does not collect them."
+  },
+  {
+   "set": "unseen",
+   "name": "Qakbot",
+   "files": [
+    "malware/qakbot/sysmon.log"
+   ],
+   "real": {},
+   "note": "No rule covers what it did here. The false alert is Task Manager opening LSASS memory."
+  },
+  {
+   "set": "unseen",
+   "name": "Qakbot, disk image",
+   "files": [
+    "malware/qakbot/qbot2/sysmon.log"
+   ],
+   "real": {},
+   "note": "regsvr32 runs the malware. No rule covers regsvr32."
+  },
+  {
+   "set": "unseen",
+   "name": "Snake malware",
+   "files": [
+    "malware/snakemalware/snake-service-windows-system.log"
+   ],
+   "real": {
+    "SOC-008": [
+     "mswin-server.attackrange.local"
+    ]
+   },
+   "note": ""
+  },
+  {
+   "set": "unseen",
+   "name": "Winter Vivern",
+   "files": [
+    "malware/winter-vivern/scheduledtask/sysmon.log"
+   ],
+   "real": {},
+   "note": "The task shows up only as a schtasks command. The rule reads task events."
+  }
+ ],
+ "sha256": {
+  "attack_techniques/T1003.001/atomic_red_team/createdump_windows-sysmon.log": "b898327b2b446ba63c13934d50c899eb4b2ee2c722a7c6c4a1dae6c515720001",
+  "attack_techniques/T1003.001/atomic_red_team/windows-sysmon.log": "a1905850598f1e943708c3329190e29c6cb046389c1575cb2afd6369b5f269f1",
+  "attack_techniques/T1003.001/atomic_red_team/windows-sysmon_creddump.log": "a37b69dce32eaff6b5c1fdb4bb9cbea6dec78a4fbd22cd41362ab0e377f075ef",
+  "attack_techniques/T1046/advanced_ip_port_scanner/advanced_ip_port_scanner.log": "3a4fb67d7aa2e86c0ecedb60c9d02c9b4a178a7a8fdf228c0535a965ce7dad6c",
+  "attack_techniques/T1046/nmap/horizontal.log": "14550c40b75de0cc19a0a922fb0b183f04ddabb68c5defa3bb12c09bbd7215ad",
+  "attack_techniques/T1046/nmap/vertical.log": "870c9b484d18c12ec01856ba49191815b08182a35b786299877f8db0ac6a516d",
+  "attack_techniques/T1053.005/tasksched/windows-security.log": "43de4c250c95ef580b714d85e89a7486100e78adb6b1500c1c0d55117842d2af",
+  "attack_techniques/T1053.005/taskschedule/windows-security-publicpath.log": "0ae8abdceb9589b330045b5b6013efc585a88125c4a4a9934ffdd56eaad33e42",
+  "attack_techniques/T1053.005/taskschedule/windows-security.log": "8be52f3353471629e16246dbb1307996c564ae7815634571102219170ccd3c08",
+  "attack_techniques/T1053.005/winevent_scheduled_task_with_suspect_name/windows-xml.log": "4af0e2d1b8dfae2e6e7cd18dcb85db50a028effc8d46f9fe3cfc21b633b2e6c0",
+  "attack_techniques/T1059.001/encoded_powershell/explorer_spawns_windows-sysmon.log": "9200692ad74037b5234fe6f7da733d3e416b0ea8bb7f6d8ebb5bd16fc39b8b22",
+  "attack_techniques/T1059.001/encoded_powershell/padded_windows-sysmon.log": "0324ee4e5f2cb4c761e10862808c37a046097a2ad800d034490e3980c3e86dec",
+  "attack_techniques/T1059.001/encoded_powershell/windows-sysmon.log": "b9c8438a0d8cd62714a38ed093fc583c3318d1cac768c6513ad40a3b8203fd05",
+  "attack_techniques/T1070.001/atomic_red_team/windows-security.log": "0548e1aef0aae426b28fffd3929dd16a9ed30fa0d8c6f97eed52867524e5db8c",
+  "attack_techniques/T1070.001/windows_event_log_cleared/windows-security.log": "fd483a9c03b1cf5b10b4cc8b1500abd782da334647e93db61edee7f7040dce87",
+  "attack_techniques/T1071.004/long_dns_query/dns-sysmon.log": "665351a29bf5545503fb572c808bf9ebf157e74ec6dcc8a098890551db6932ed",
+  "attack_techniques/T1098/account_manipulation/xml-windows-security.log": "d989f2eea18d026813b3123a57cd625d3066fdd5b9f2ed0c93dfc596dc4f1fa1",
+  "attack_techniques/T1098/dnsadmins_member_added/windows-security.log": "557bdeb5618fafe895da44d24660fabc321d87b467404061267e9a6c05bbcab0",
+  "attack_techniques/T1110.003/generic_password_spray/password_spray_attack.log": "0b1f90ae5e05cac0d21aa10dbc921734b74e9259674f79c9484ea54d77930807",
+  "attack_techniques/T1110.003/purplesharp_invalid_users_ntlm_xml/windows-security.log": "5c7354784cef32c1ffcd6f5a56919741e35f03d361404ea275ab79b2db5576d1",
+  "attack_techniques/T1110.003/purplesharp_multiple_users_from_process_xml/windows-security.log": "b9886899bdceb4c3c99aa19eeb23ef00da7df93013e9526815d40bdd1c2c81c1",
+  "attack_techniques/T1110.003/purplesharp_remote_spray_xml/windows-security.log": "92ab741ca691f9b7308cc684864bee0b0bff1bb1e01440c4ab874a3afa3f4307",
+  "attack_techniques/T1110.003/purplesharp_valid_users_ntlm_xml/windows-security.log": "e3d316fde69dc39af7cd391f9141329a2693d531facbba30a564683cbc8d941a",
+  "attack_techniques/T1110/esxi_ssh_brute_force/esxi_ssh_brute_force.log": "19f8cb2e6f07b840f59333038e4c9ebf358104e8088be0c85497c711dab78e22",
+  "attack_techniques/T1490/atomic_red_team/windows-sysmon.log": "27ff454729180ee5e9936ba120121264b5752701951f22137022fd5bbd911e86",
+  "attack_techniques/T1490/shadowcopy_del/wmicshadowcopydelete_sysmon.log": "b943f1ca687118745fae96c11af10a07f8d91f7b34d6c24757579ee55ad539b7",
+  "attack_techniques/T1543.003/atomic_red_team/remcom_windows-system.log": "e7e1c732c173d6d3dbb114d2c2bb5fba2d336f9dd83b7bcacfcbc191183c4717",
+  "attack_techniques/T1543.003/atomic_red_team/windows-system.log": "affb0f7c66423a41d62f71863990c13c538c2e91f3c2d78be6b0a3064bd1afdc",
+  "attack_techniques/T1543.003/krbrelayup/windows-system.log": "7047b1218ce0ebb59ab5308a75aea6adc3e876a6cc369d43f37e45973b4708a3",
+  "attack_techniques/T1543.003/lateral_movement_suspicious_path/windows-system.log": "84bb1c893f877cc09c78c1c77b40c626ff869a651b4c41a431e4b08cd54ced49",
+  "attack_techniques/T1558.003/kerberoasting_spn_request_with_rc4_encryption/windows-xml.log": "fd4d9e35bd90964710a2f67bd90476ac69301310256bb319b16662aa04821d79",
+  "attack_techniques/T1558.003/rubeus/windows-security.log": "b5d694ca38e0ad78f779cfd91421cb37bf2514cbbc6c25afa7ac84c1b24e9313",
+  "attack_techniques/T1558.003/unusual_number_of_kerberos_service_tickets_requested/windows-xml.log": "e3e40630126969786c1a4c9cfcfea91773c5a4e3feb89cea28ac29fa6ef4117e",
+  "malware/chaos_ransomware/spread_in_root_drives/sysmon.log": "e12d3fc9ababe97039a5c027170b19e68242aa0cbee867ac8f9d9f22b34b73a9",
+  "malware/chaos_ransomware/sysmon.log": "2a8d2fe6e97a5e1e71135b6c430932685283f052f0eca72a7b9327d6d7cb534c",
+  "malware/clop/clop_a/windows-system.log": "0a9e21a1a09be38d273825d30f7c826e0f603d800b931f9ea2845da1f8a80f0f",
+  "malware/conti/conti-cobalt/windows-security.log": "4b2d0b076dc229ef9d7211a6b9adb61d799ea465c084cbd7dee90243d6c188d2",
+  "malware/conti/conti-cobalt/windows-sysmon.log": "a33c7bc9ec170e7fbf907a0f6197529f5c37a5c5193b7707325f7e5ce42fd9d5",
+  "malware/conti/conti_leak/windows-security.log": "cef319f618323e5452d7872cb26505cafd6b1f8b0d6fcca067d1187b78bd732c",
+  "malware/conti/conti_leak/windows-sysmon.log": "d7e5b728083f9f42cd7bc66a09073d9862dcac8addebd904c06d4dd77310f087",
+  "malware/conti/inf1/windows-sysmon.log": "18e8fa48c78c064b56d99a59d7b7845d67df9afc28fdcfa308acee75960b17c8",
+  "malware/hermetic_wiper/sysmon.log": "62a4738f74ea60f7cb427434f3abb936a69b91e4f9ab527daeee109ce0c76c7b",
+  "malware/lockbit_ransomware/sysmon.log": "7b8265b968d100892fa3ed597c099dd772425e7f16d4ffe66a0cfed12f2d40bd",
+  "malware/olympic_destroyer/security.log": "fce8826d78219156d831de26c7390d8a7bf7bced9c7633a598b93732609dae73",
+  "malware/olympic_destroyer/sysmon.log": "fbaca21ff9c39e47586cf3755aa5013cbe044cc00164fb7b7fb47a592c3d6111",
+  "malware/olympic_destroyer/system.log": "b09a52e62b983284a81610d33f3872e919a6aa2630c8ce5441b484befd5f9266",
+  "malware/prestige_ransomware/sysmon.log": "ae83b90c36ecb96cd81c449d225962f36ca4771a3c8a518ebd63fe4988a0dd86",
+  "malware/qakbot/qbot2/sysmon.log": "3560a6e9c5f844f432c7fafd6335290508db3ca8f74033e554f47873e70d4d0c",
+  "malware/qakbot/sysmon.log": "a700ccfdd3bd93f76fe65deec68886a89d7f96c75c3db2ce0ca281e81a2b061c",
+  "malware/ransomware_ttp/data2/windows-security.log": "3b45aed7179ee85e746329f58704b95c334b08411b41af1980721a03efe2d3de",
+  "malware/ransomware_ttp/data2/windows-sysmon.log": "b719f8681acc246580b2bfc27e7d4fde91adffbdc42cf91d08a0731c5d879ba4",
+  "malware/revil/inf1/windows-sysmon.log": "4723cb5456dc4ab9bc279a96b512d7dd0b2d7a9d8556852a80550ed8a162ac74",
+  "malware/revil/inf3/windows-system.log": "7abae27367718e827ac62c1a401d73f4e472cf1396f42ba8f39985bc1f3736d5",
+  "malware/revil/msmpeng_side/windows-sysmon.log": "b08d6df0aae1a1f421e8ab5f659ce14d5230fcd1596e1af93dadc5c7a0cf42cf",
+  "malware/ryuk/windows-sysmon.log": "2311ff4c481acdfc6a96ce77fd15abe47e4830b16a183384ce0c9841f8285bfa",
+  "malware/snakemalware/snake-service-windows-system.log": "ad7a4a4d05a7bce28fb6e8df902bff1920ed3867a6dc5545c1acb2f9f1da28dc",
+  "malware/trickbot/exe_smbshare/windows-security.log": "ddc5340cff37c6da2d306e3a7c366c721ac0d1a057d36025fbd2d1aa7fa33066",
+  "malware/winter-vivern/scheduledtask/sysmon.log": "06df0ee0273af3cb01cc84c550b95a62260d5eb82820554a16d6efc9619cca95"
+ }
+}

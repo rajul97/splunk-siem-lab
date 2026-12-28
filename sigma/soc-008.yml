@@ -1,7 +1,7 @@
-title: Service installed from a user-writable path
+title: Service installed from an unusual path
 id: 70305dd8-32ca-400e-b0d9-df392a30879c
 status: experimental
-description: Detects service installed from a user-writable path. Lab rule SOC-008.
+description: Detects service installed from an unusual path. Lab rule SOC-008.
 references:
     - https://attack.mitre.org/techniques/T1543/003/
 author: SOC SIEM Lab
@@ -15,11 +15,11 @@ detection:
     selection:
         Provider_Name: 'Service Control Manager'
         EventID: 7045
-        ImagePath|contains:
-            - '\Temp\'
-            - '\Users\Public\'
-            - '\AppData\'
-    condition: selection
+    selection_risky:
+        ImagePath|re: '(?i)(\\temp\\|psexesvc|paexec|remcomsvc|winexesvc)'
+    filter_main_normal_path:
+        ImagePath|re: '(?i)^\W?(\\\?\?\\)?(%systemroot%|systemroot|system32|c:\\windows|c:\\program files( \(x86\))?|c:\\programdata\\microsoft\\windows defender)\\'
+    condition: selection and (selection_risky or not filter_main_normal_path)
 falsepositives:
-    - Installers that unpack to a temporary folder
+    - Software installed outside the normal program folders
 level: high

@@ -20,7 +20,12 @@ detection:
         TargetUserName:
             - 'Domain Admins'
             - 'Enterprise Admins'
+            - 'Schema Admins'
             - 'Administrators'
+            - 'DnsAdmins'
+            - 'Account Operators'
+            - 'Backup Operators'
+            - 'Server Operators'
     filter_main_identity_workflow:
         SubjectUserName: 'svc_iam'
     condition: selection and not filter_main_identity_workflow

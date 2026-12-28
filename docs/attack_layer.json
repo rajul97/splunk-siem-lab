@@ -52,13 +52,13 @@
       "techniqueID": "T1543.003",
       "score": 1,
       "color": "#2E6DA4",
-      "comment": "SOC-008 Service installed from a user-writable path"
+      "comment": "SOC-008 Service installed from an unusual path"
     },
     {
       "techniqueID": "T1053.005",
       "score": 1,
       "color": "#2E6DA4",
-      "comment": "SOC-009 Scheduled task from a user-writable path"
+      "comment": "SOC-009 Suspicious scheduled task"
     },
     {
       "techniqueID": "T1558.003",

@@ -12,21 +12,9 @@ logsource:
     product: windows
     category: process_creation
 detection:
-    selection_vssadmin:
-        CommandLine|contains|all:
-            - 'vssadmin'
-            - 'delete'
-            - 'shadows'
-    selection_wbadmin:
-        CommandLine|contains|all:
-            - 'wbadmin'
-            - 'delete'
-            - 'catalog'
-    selection_bcdedit:
-        CommandLine|contains|all:
-            - 'recoveryenabled'
-            - 'no'
-    condition: 1 of selection_*
+    selection:
+        CommandLine|re: '(?i)(vssadmin.*(delete\s+shadows|resize\s+shadowstorage)|wmic.*shadowcopy.*delete|win32_shadowcopy.*(delete|remove)|wbadmin.*delete\s+(catalog|systemstatebackup|backup)|recoveryenabled\s+no)'
+    condition: selection
 falsepositives:
     - Backup software maintenance
 level: critical

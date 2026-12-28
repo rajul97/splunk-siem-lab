@@ -1,7 +1,7 @@
-title: Scheduled task from a user-writable path
+title: Suspicious scheduled task
 id: 8d456876-e105-4074-aa0d-58070d9f3885
 status: experimental
-description: Detects scheduled task from a user-writable path. Lab rule SOC-009.
+description: Detects suspicious scheduled task. Lab rule SOC-009.
 references:
     - https://attack.mitre.org/techniques/T1053/005/
 author: SOC SIEM Lab
@@ -14,10 +14,7 @@ logsource:
 detection:
     selection:
         EventID: 4698
-        TaskContent|contains:
-            - '\Temp\'
-            - '\Users\Public\'
-            - '\AppData\'
+        TaskContent|re: '(?i)(\\temp\\|%temp%|\\users\\public\\|\\appdata\\|\bmshta\b|https?://|\s-e(c|n[a-z]*)?\s)'
     condition: selection
 falsepositives:
     - Per-user software updaters

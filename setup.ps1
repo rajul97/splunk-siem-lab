@@ -35,4 +35,4 @@ if ($AcceptLicense) { $start += '--accept-license' }
 Invoke-Checked 'Starting Splunk' $splunk $start
 & $splunk btool check
 Write-Host "`nReady: http://localhost:8000/app/soc_siem/overview"
-Write-Host "Next:  python `"$root\tools\verify_live.py`""
+Write-Host "Next:  python `"$root\tools\verify_live.py`" --wait-alerts 360"

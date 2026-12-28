@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-28 00:50",
+  "when": "2026-12-28 01:45",
   "events": 27013,
   "events_expected": 27013,
   "passed": 18,
@@ -14,7 +14,7 @@
       "found": [
         "m.khan"
       ],
-      "detail": "49 failed logins from 198.51.100.77",
+      "detail": "51 failed logins from 198.51.100.77",
       "error": null,
       "passed": true
     },
@@ -27,7 +27,7 @@
       "found": [
         "198.51.100.23"
       ],
-      "detail": "40 accounts tried in 76 attempts",
+      "detail": "40 accounts tried in 80 attempts",
       "error": null,
       "passed": true
     },
@@ -98,7 +98,7 @@
     },
     {
       "id": "SOC-008",
-      "name": "Service installed from a user-writable path",
+      "name": "Service installed from an unusual path",
       "expected": [
         "SRV-05"
       ],
@@ -111,7 +111,7 @@
     },
     {
       "id": "SOC-009",
-      "name": "Scheduled task from a user-writable path",
+      "name": "Suspicious scheduled task",
       "expected": [
         "WS-013"
       ],
@@ -157,7 +157,7 @@
       "found": [
         "10.0.1.13"
       ],
-      "detail": "201 ports tried in 5 minutes",
+      "detail": "201 ports on 1 internal hosts tried in 5 minutes",
       "error": null,
       "passed": true
     },
@@ -209,7 +209,7 @@
       "found": [
         "198.51.100.61"
       ],
-      "detail": "29 malicious requests to lnx-web01",
+      "detail": "27 malicious requests to lnx-web01",
       "error": null,
       "passed": true
     },

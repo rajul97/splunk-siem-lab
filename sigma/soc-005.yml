@@ -14,14 +14,16 @@ logsource:
 detection:
     selection:
         TargetImage|endswith: '\lsass.exe'
-        GrantedAccess:
-            - '0x1010'
-            - '0x1410'
-            - '0x1438'
-            - '0x1fffff'
+        GrantedAccess|re: '(?i)[13579bdf][0-9a-f]$'
     filter_main_defender:
+        SourceImage|startswith: 'C:\ProgramData\Microsoft\Windows Defender\Platform\'
         SourceImage|endswith: '\MsMpEng.exe'
-    condition: selection and not filter_main_defender
+    filter_main_windows:
+        SourceImage:
+            - 'C:\Windows\System32\wbem\WmiPrvSE.exe'
+            - 'C:\Windows\System32\csrss.exe'
+            - 'C:\Windows\System32\wininit.exe'
+    condition: selection and not 1 of filter_main_*
 falsepositives:
-    - Other security products
+    - Other security products and Task Manager
 level: critical
