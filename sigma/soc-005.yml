@@ -1,0 +1,27 @@
+title: LSASS memory access
+id: 22e0fa91-40c1-4229-b6fc-d0fdfe72e089
+status: experimental
+description: Detects LSASS memory access. Lab rule SOC-005.
+references:
+    - https://attack.mitre.org/techniques/T1003/001/
+author: SOC SIEM Lab
+date: 2026-12-27
+tags:
+    - attack.t1003.001
+logsource:
+    product: windows
+    category: process_access
+detection:
+    selection:
+        TargetImage|endswith: '\lsass.exe'
+        GrantedAccess:
+            - '0x1010'
+            - '0x1410'
+            - '0x1438'
+            - '0x1fffff'
+    filter_main_defender:
+        SourceImage|endswith: '\MsMpEng.exe'
+    condition: selection and not filter_main_defender
+falsepositives:
+    - Other security products
+level: critical

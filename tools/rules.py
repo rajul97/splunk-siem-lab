@@ -1,0 +1,210 @@
+"""The 18 detections. Each has the SPL that Splunk runs and a Python twin used for offline tests.
+
+Every SPL search returns: _time, entity (who or what to investigate) and detail.
+"""
+import re
+from collections import defaultdict
+from statistics import mean, stdev
+
+ALLOW = [  # kind, value, reason
+    ("scanner", "10.0.5.10", "Approved vulnerability scanner"),
+    ("multi_host_account", "svc_backup", "Nightly backup account"),
+    ("beacon_dest", "203.0.113.10", "Approved software update service"),
+    ("identity_admin", "svc_iam", "Approved identity workflow"),
+    ("lsass_reader", "MsMpEng.exe", "Microsoft Defender engine"),
+]
+ALLOWED = defaultdict(set)
+for _k, _v, _ in ALLOW:
+    ALLOWED[_k].add(_v)
+
+SCORE = {"medium": 20, "high": 40, "critical": 60}
+
+
+def binned(rows, span, keys, value=None):
+    """Same idea as SPL: bin _time span=X | stats ... by _time keys."""
+    out = defaultdict(list)
+    for e in rows:
+        out[(e["ts"] // span,) + tuple(e[k] for k in keys)].append(e[value] if value else 1)
+    return out
+
+
+def external(ip):
+    return not ip.startswith("10.")
+
+
+def r001(l):
+    g = binned([e for e in l["windows"] if e["EventCode"] == 4625], 600, ["src_ip", "user"])
+    return {k[2] for k, v in g.items() if len(v) >= 20}
+
+
+def r002(l):
+    g = binned([e for e in l["windows"] if e["EventCode"] == 4625], 1800, ["src_ip"], "user")
+    return {k[1] for k, v in g.items() if len(set(v)) >= 15}
+
+
+def r003(l):
+    fails, hits = defaultdict(list), set()
+    for e in l["windows"]:
+        key = (e.get("src_ip"), e["user"])
+        if e["EventCode"] == 4625:
+            fails[key].append(e["ts"])
+        elif e["EventCode"] == 4624 and sum(e["ts"] - t < 1800 for t in fails[key]) >= 20:
+            hits.add(e["user"])
+    return hits
+
+
+def r004(l):
+    rx = re.compile(r"(?i)\s-e(nc|ncodedcommand)?\s+[a-z0-9+/=]{20,}")
+    return {e["dest_host"] for e in l["sysmon"]
+            if e["EventCode"] == 1 and e["image"] == "powershell.exe" and rx.search(e["command_line"])}
+
+
+def r005(l):
+    return {e["dest_host"] for e in l["sysmon"]
+            if e["EventCode"] == 10 and e["target_image"] == "lsass.exe"
+            and e["granted_access"] in ("0x1010", "0x1410", "0x1438", "0x1fffff")
+            and e["source_image"] not in ALLOWED["lsass_reader"]}
+
+
+def r006(l):
+    return {e["user"] for e in l["windows"]
+            if e["EventCode"] in (4728, 4732, 4756)
+            and e["group_name"] in ("Domain Admins", "Enterprise Admins", "Administrators")
+            and e["user"] not in ALLOWED["identity_admin"]}
+
+
+def r007(l):
+    return {e["dest_host"] for e in l["windows"] if e["EventCode"] == 1102}
+
+
+USER_PATH = re.compile(r"(?i)/(temp|users/public|appdata)/")
+
+
+def r008(l):
+    return {e["dest_host"] for e in l["windows"] if e["EventCode"] == 7045 and USER_PATH.search(e["service_path"])}
+
+
+def r009(l):
+    return {e["dest_host"] for e in l["windows"] if e["EventCode"] == 4698 and USER_PATH.search(e["task_command"])}
+
+
+def r010(l):
+    g = binned([e for e in l["windows"] if e["EventCode"] == 4769 and e["ticket_encryption"] == "0x17"],
+               600, ["user"], "service_name")
+    return {k[1] for k, v in g.items() if len(set(v)) >= 5}
+
+
+def r011(l):
+    g = binned([e for e in l["linux"] if e["event"] == "ssh_failed"], 600, ["src_ip"])
+    return {k[1] for k, v in g.items() if len(v) >= 20}
+
+
+def r012(l):
+    g = binned(l["firewall"], 300, ["src_ip"], "dest_port")
+    return {k[1] for k, v in g.items() if len(set(v)) >= 50 and k[1] not in ALLOWED["scanner"]}
+
+
+def r013(l):
+    g = binned([e for e in l["firewall"] if e["action"] == "allowed" and external(e["dest_ip"])],
+               3600, ["src_ip", "dest_ip"], "bytes_out")
+    return {k[1] for k, v in g.items() if sum(v) >= 500_000_000}
+
+
+def r014(l):
+    g = binned([e for e in l["dns"] if len(e["query"]) >= 50], 3600, ["src_ip", "domain"], "query")
+    return {k[1] for k, v in g.items() if len(set(v)) >= 100}
+
+
+def r015(l):
+    times, hits = defaultdict(list), set()
+    for e in l["firewall"]:
+        if e["action"] == "allowed" and external(e["dest_ip"]) and e["dest_ip"] not in ALLOWED["beacon_dest"]:
+            times[(e["src_ip"], e["dest_ip"])].append(e["ts"])
+    for (src, _), ts in times.items():
+        ts.sort()
+        gaps = [b - a for a, b in zip(ts, ts[1:])]
+        if len(ts) >= 50 and 30 <= mean(gaps) <= 3600 and stdev(gaps) / mean(gaps) < 0.2:
+            hits.add(src)
+    return hits
+
+
+def r016(l):
+    rx = re.compile(r"(?i)(union\s+select|'\s*or\s*'1'='1|\.\./\.\./)")
+    g = binned([e for e in l["web"] if rx.search(e["uri"])], 600, ["src_ip"])
+    return {k[1] for k, v in g.items() if len(v) >= 5}
+
+
+def r017(l):
+    seen, hits = defaultdict(list), set()
+    for e in l["windows"]:
+        if e["EventCode"] == 4624 and e["LogonType"] == 3 and e["user"] not in ALLOWED["multi_host_account"]:
+            seen[e["user"]].append(e)
+            if len({x["dest_host"] for x in seen[e["user"]] if e["ts"] - x["ts"] < 900}) >= 8:
+                hits.add(e["user"])
+    return hits
+
+
+def r018(l):
+    rx = re.compile(r"(?i)(vssadmin.*delete\s+shadows|wbadmin.*delete\s+catalog|recoveryenabled\s+no)")
+    return {e["dest_host"] for e in l["sysmon"] if e["EventCode"] == 1 and rx.search(e["command_line"])}
+
+
+END = " | table _time entity detail"
+RULES = [
+    dict(id="SOC-001", name="Brute force on one account", sev="medium", mitre="T1110.001", tactic="Credential Access", fn=r001,
+         action="Check whether any login succeeded, then reset the password and block the source IP.",
+         spl='`soc(windows)` EventCode=4625 | bin _time span=10m | stats count by _time src_ip user | where count>=20 | eval entity=user, detail=count." failed logins from ".src_ip'),
+    dict(id="SOC-002", name="Password spray across many accounts", sev="high", mitre="T1110.003", tactic="Credential Access", fn=r002,
+         action="Block the source IP and check every targeted account for a successful login.",
+         spl='`soc(windows)` EventCode=4625 | bin _time span=30m | stats dc(user) AS users count by _time src_ip | where users>=15 | eval entity=src_ip, detail=users." accounts tried in ".count." attempts"'),
+    dict(id="SOC-003", name="Successful login after many failures", sev="critical", mitre="T1078", tactic="Initial Access", fn=r003,
+         action="Treat the account as compromised: disable it, end sessions and review what it did next.",
+         spl='`soc(windows)` EventCode IN (4624,4625) | sort 0 _time | streamstats time_window=30m count(eval(EventCode=4625)) AS fails by src_ip user | where EventCode=4624 AND fails>=20 | eval entity=user, detail="Login from ".src_ip." after ".fails." failures"'),
+    dict(id="SOC-004", name="Encoded PowerShell command", sev="high", mitre="T1059.001", tactic="Execution", fn=r004,
+         action="Decode the command, check the parent process and isolate the host if it is malicious.",
+         spl=r'`soc(sysmon)` EventCode=1 image="powershell.exe" | regex command_line="(?i)\s-e(nc|ncodedcommand)?\s+[a-z0-9+/=]{20,}" | eval entity=dest_host, detail=user." ran encoded PowerShell from ".parent_image'),
+    dict(id="SOC-005", name="LSASS memory access", sev="critical", mitre="T1003.001", tactic="Credential Access", fn=r005,
+         action="Isolate the host and reset credentials of everyone who logged in to it.",
+         spl='`soc(sysmon)` EventCode=10 target_image="lsass.exe" granted_access IN ("0x1010","0x1410","0x1438","0x1fffff") | `drop_allowed(lsass_reader,source_image)` | eval entity=dest_host, detail=source_image." opened LSASS with ".granted_access'),
+    dict(id="SOC-006", name="Account added to an admin group", sev="critical", mitre="T1098", tactic="Persistence", fn=r006,
+         action="Confirm a change ticket exists. If not, remove the member and disable both accounts.",
+         spl='`soc(windows)` EventCode IN (4728,4732,4756) group_name IN ("Domain Admins","Enterprise Admins","Administrators") | `drop_allowed(identity_admin,user)` | eval entity=user, detail="Added ".target_user." to ".group_name'),
+    dict(id="SOC-007", name="Windows security log cleared", sev="high", mitre="T1685.005", tactic="Defense Impairment", fn=r007,
+         action="Find who cleared it and rebuild the timeline from the copies already in Splunk.",
+         spl='`soc(windows)` EventCode=1102 | eval entity=dest_host, detail="Security log cleared by ".user'),
+    dict(id="SOC-008", name="Service installed from a user-writable path", sev="high", mitre="T1543.003", tactic="Persistence", fn=r008,
+         action="Collect the file, stop the service and check the installing account.",
+         spl='`soc(windows)` EventCode=7045 | regex service_path="(?i)/(temp|users/public|appdata)/" | eval entity=dest_host, detail=service_name." runs ".service_path'),
+    dict(id="SOC-009", name="Scheduled task from a user-writable path", sev="medium", mitre="T1053.005", tactic="Persistence", fn=r009,
+         action="Collect the file, remove the task and check the creating account.",
+         spl='`soc(windows)` EventCode=4698 | regex task_command="(?i)/(temp|users/public|appdata)/" | eval entity=dest_host, detail=task_name." runs ".task_command'),
+    dict(id="SOC-010", name="Kerberoasting", sev="high", mitre="T1558.003", tactic="Credential Access", fn=r010,
+         action="Reset the requested service account passwords and move them to AES encryption.",
+         spl='`soc(windows)` EventCode=4769 ticket_encryption="0x17" | bin _time span=10m | stats dc(service_name) AS services by _time user | where services>=5 | eval entity=user, detail="RC4 tickets requested for ".services." services"'),
+    dict(id="SOC-011", name="SSH brute force", sev="medium", mitre="T1110.001", tactic="Credential Access", fn=r011,
+         action="Block the source IP and allow key-based SSH only.",
+         spl='`soc(linux)` event="ssh_failed" | bin _time span=10m | stats count by _time src_ip dest_host | where count>=20 | eval entity=src_ip, detail=count." failed SSH logins on ".dest_host'),
+    dict(id="SOC-012", name="Port scan", sev="medium", mitre="T1046", tactic="Discovery", fn=r012,
+         action="Identify the scanning host. If it is not an approved scanner, isolate it.",
+         spl='`soc(firewall)` | bin _time span=5m | stats dc(dest_port) AS ports by _time src_ip | where ports>=50 | `drop_allowed(scanner,src_ip)` | eval entity=src_ip, detail=ports." ports tried in 5 minutes"'),
+    dict(id="SOC-013", name="Large upload to an external address", sev="critical", mitre="T1048", tactic="Exfiltration", fn=r013,
+         action="Block the destination, isolate the host and find out which data left.",
+         spl='`soc(firewall)` action="allowed" | where NOT cidrmatch("10.0.0.0/8",dest_ip) | bin _time span=1h | stats sum(bytes_out) AS bytes by _time src_ip dest_ip | where bytes>=500000000 | eval entity=src_ip, detail=round(bytes/1000000)." MB sent to ".dest_ip'),
+    dict(id="SOC-014", name="DNS tunnelling", sev="high", mitre="T1071.004", tactic="Command and Control", fn=r014,
+         action="Block the domain and inspect the process making the queries.",
+         spl='`soc(dns)` | where len(query)>=50 | bin _time span=1h | stats dc(query) AS queries by _time src_ip domain | where queries>=100 | eval entity=src_ip, detail=queries." long unique queries to ".domain'),
+    dict(id="SOC-015", name="Beaconing to an external address", sev="high", mitre="T1071.001", tactic="Command and Control", fn=r015,
+         action="Block the destination and find the process that owns the connection.",
+         spl='`soc(firewall)` action="allowed" | where NOT cidrmatch("10.0.0.0/8",dest_ip) | `drop_allowed(beacon_dest,dest_ip)` | sort 0 src_ip dest_ip _time | streamstats current=f window=1 last(_time) AS prev by src_ip dest_ip | eval gap=_time-prev | stats min(_time) AS _time count avg(gap) AS avg_gap stdev(gap) AS sd by src_ip dest_ip | where count>=50 AND avg_gap>=30 AND avg_gap<=3600 AND sd/avg_gap<0.2 | eval entity=src_ip, detail=count." connections to ".dest_ip." about every ".round(avg_gap)." seconds"'),
+    dict(id="SOC-016", name="Web injection or path traversal", sev="high", mitre="T1190", tactic="Initial Access", fn=r016,
+         action="Block the source IP and check whether any request returned data.",
+         spl=r'''`soc(web)` | regex uri="(?i)(union\s+select|'\s*or\s*'1'='1|\.\./\.\./)" | bin _time span=10m | stats count by _time src_ip dest_host | where count>=5 | eval entity=src_ip, detail=count." malicious requests to ".dest_host'''),
+    dict(id="SOC-017", name="One account logging in to many hosts", sev="high", mitre="T1021.002", tactic="Lateral Movement", fn=r017,
+         action="Disable the account and check each host it reached.",
+         spl='`soc(windows)` EventCode=4624 LogonType=3 | `drop_allowed(multi_host_account,user)` | sort 0 _time | streamstats time_window=15m dc(dest_host) AS hosts by user | where hosts>=8 | stats max(hosts) AS hosts min(_time) AS _time by user | eval entity=user, detail="Reached ".hosts." hosts in 15 minutes"'),
+    dict(id="SOC-018", name="Backup or shadow copy deletion", sev="critical", mitre="T1490", tactic="Impact", fn=r018,
+         action="Isolate the host at once: this often comes just before ransomware encryption.",
+         spl=r'`soc(sysmon)` EventCode=1 | regex command_line="(?i)(vssadmin.*delete\s+shadows|wbadmin.*delete\s+catalog|recoveryenabled\s+no)" | eval entity=dest_host, detail=user." ran ".command_line'),
+]
+for _r in RULES:
+    _r["spl"] += END

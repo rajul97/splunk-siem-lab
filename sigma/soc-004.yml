@@ -1,0 +1,21 @@
+title: Encoded PowerShell command
+id: 07cce162-8980-4a53-90d0-fb39235b47d7
+status: experimental
+description: Detects encoded PowerShell command. Lab rule SOC-004.
+references:
+    - https://attack.mitre.org/techniques/T1059/001/
+author: SOC SIEM Lab
+date: 2026-12-27
+tags:
+    - attack.t1059.001
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection:
+        Image|endswith: '\powershell.exe'
+        CommandLine|re: '(?i)\s-e(nc|ncodedcommand)?\s+[a-z0-9+/=]{20,}'
+    condition: selection
+falsepositives:
+    - Management tools that run encoded scripts
+level: high

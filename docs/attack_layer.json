@@ -1,0 +1,112 @@
+{
+  "name": "SOC SIEM Lab coverage",
+  "domain": "enterprise-attack",
+  "versions": {
+    "layer": "4.5"
+  },
+  "description": "Techniques with a detection in this lab",
+  "techniques": [
+    {
+      "techniqueID": "T1110.001",
+      "score": 2,
+      "color": "#2E6DA4",
+      "comment": "SOC-001 Brute force on one account; SOC-011 SSH brute force"
+    },
+    {
+      "techniqueID": "T1110.003",
+      "score": 1,
+      "color": "#2E6DA4",
+      "comment": "SOC-002 Password spray across many accounts"
+    },
+    {
+      "techniqueID": "T1078",
+      "score": 1,
+      "color": "#2E6DA4",
+      "comment": "SOC-003 Successful login after many failures"
+    },
+    {
+      "techniqueID": "T1059.001",
+      "score": 1,
+      "color": "#2E6DA4",
+      "comment": "SOC-004 Encoded PowerShell command"
+    },
+    {
+      "techniqueID": "T1003.001",
+      "score": 1,
+      "color": "#2E6DA4",
+      "comment": "SOC-005 LSASS memory access"
+    },
+    {
+      "techniqueID": "T1098",
+      "score": 1,
+      "color": "#2E6DA4",
+      "comment": "SOC-006 Account added to an admin group"
+    },
+    {
+      "techniqueID": "T1685.005",
+      "score": 1,
+      "color": "#2E6DA4",
+      "comment": "SOC-007 Windows security log cleared"
+    },
+    {
+      "techniqueID": "T1543.003",
+      "score": 1,
+      "color": "#2E6DA4",
+      "comment": "SOC-008 Service installed from a user-writable path"
+    },
+    {
+      "techniqueID": "T1053.005",
+      "score": 1,
+      "color": "#2E6DA4",
+      "comment": "SOC-009 Scheduled task from a user-writable path"
+    },
+    {
+      "techniqueID": "T1558.003",
+      "score": 1,
+      "color": "#2E6DA4",
+      "comment": "SOC-010 Kerberoasting"
+    },
+    {
+      "techniqueID": "T1046",
+      "score": 1,
+      "color": "#2E6DA4",
+      "comment": "SOC-012 Port scan"
+    },
+    {
+      "techniqueID": "T1048",
+      "score": 1,
+      "color": "#2E6DA4",
+      "comment": "SOC-013 Large upload to an external address"
+    },
+    {
+      "techniqueID": "T1071.004",
+      "score": 1,
+      "color": "#2E6DA4",
+      "comment": "SOC-014 DNS tunnelling"
+    },
+    {
+      "techniqueID": "T1071.001",
+      "score": 1,
+      "color": "#2E6DA4",
+      "comment": "SOC-015 Beaconing to an external address"
+    },
+    {
+      "techniqueID": "T1190",
+      "score": 1,
+      "color": "#2E6DA4",
+      "comment": "SOC-016 Web injection or path traversal"
+    },
+    {
+      "techniqueID": "T1021.002",
+      "score": 1,
+      "color": "#2E6DA4",
+      "comment": "SOC-017 One account logging in to many hosts"
+    },
+    {
+      "techniqueID": "T1490",
+      "score": 1,
+      "color": "#2E6DA4",
+      "comment": "SOC-018 Backup or shadow copy deletion"
+    }
+  ]
+}

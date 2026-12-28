@@ -1,0 +1,25 @@
+title: Service installed from a user-writable path
+id: 70305dd8-32ca-400e-b0d9-df392a30879c
+status: experimental
+description: Detects service installed from a user-writable path. Lab rule SOC-008.
+references:
+    - https://attack.mitre.org/techniques/T1543/003/
+author: SOC SIEM Lab
+date: 2026-12-27
+tags:
+    - attack.t1543.003
+logsource:
+    product: windows
+    service: system
+detection:
+    selection:
+        Provider_Name: 'Service Control Manager'
+        EventID: 7045
+        ImagePath|contains:
+            - '\Temp\'
+            - '\Users\Public\'
+            - '\AppData\'
+    condition: selection
+falsepositives:
+    - Installers that unpack to a temporary folder
+level: high

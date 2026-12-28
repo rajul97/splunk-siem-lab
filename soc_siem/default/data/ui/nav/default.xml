@@ -1,0 +1,9 @@
+<nav search_view="search" color="#1F3A5F">
+  <view name="overview" default="true" />
+  <view name="findings" />
+  <view name="investigate" />
+  <view name="authentication" />
+  <view name="network" />
+  <view name="search" />
+  <view name="alerts" />
+</nav>

@@ -1,0 +1,24 @@
+title: Scheduled task from a user-writable path
+id: 8d456876-e105-4074-aa0d-58070d9f3885
+status: experimental
+description: Detects scheduled task from a user-writable path. Lab rule SOC-009.
+references:
+    - https://attack.mitre.org/techniques/T1053/005/
+author: SOC SIEM Lab
+date: 2026-12-27
+tags:
+    - attack.t1053.005
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4698
+        TaskContent|contains:
+            - '\Temp\'
+            - '\Users\Public\'
+            - '\AppData\'
+    condition: selection
+falsepositives:
+    - Per-user software updaters
+level: medium

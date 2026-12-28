@@ -1,0 +1,29 @@
+title: Account added to an admin group
+id: 49fc66aa-13bc-4d75-a815-6973d9cda626
+status: experimental
+description: Detects account added to an admin group. Lab rule SOC-006.
+references:
+    - https://attack.mitre.org/techniques/T1098/
+author: SOC SIEM Lab
+date: 2026-12-27
+tags:
+    - attack.t1098
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID:
+            - 4728
+            - 4732
+            - 4756
+        TargetUserName:
+            - 'Domain Admins'
+            - 'Enterprise Admins'
+            - 'Administrators'
+    filter_main_identity_workflow:
+        SubjectUserName: 'svc_iam'
+    condition: selection and not filter_main_identity_workflow
+falsepositives:
+    - Approved access changes
+level: critical

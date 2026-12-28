@@ -1,0 +1,32 @@
+title: Backup or shadow copy deletion
+id: 851036eb-9764-40a0-a300-fa98cbc8b7ee
+status: experimental
+description: Detects backup or shadow copy deletion. Lab rule SOC-018.
+references:
+    - https://attack.mitre.org/techniques/T1490/
+author: SOC SIEM Lab
+date: 2026-12-27
+tags:
+    - attack.t1490
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection_vssadmin:
+        CommandLine|contains|all:
+            - 'vssadmin'
+            - 'delete'
+            - 'shadows'
+    selection_wbadmin:
+        CommandLine|contains|all:
+            - 'wbadmin'
+            - 'delete'
+            - 'catalog'
+    selection_bcdedit:
+        CommandLine|contains|all:
+            - 'recoveryenabled'
+            - 'no'
+    condition: 1 of selection_*
+falsepositives:
+    - Backup software maintenance
+level: critical

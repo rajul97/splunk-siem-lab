@@ -1,0 +1,243 @@
+{
+  "when": "2026-12-28 00:50",
+  "events": 27013,
+  "events_expected": 27013,
+  "passed": 18,
+  "alerts_fired": 18,
+  "results": [
+    {
+      "id": "SOC-001",
+      "name": "Brute force on one account",
+      "expected": [
+        "m.khan"
+      ],
+      "found": [
+        "m.khan"
+      ],
+      "detail": "49 failed logins from 198.51.100.77",
+      "error": null,
+      "passed": true
+    },
+    {
+      "id": "SOC-002",
+      "name": "Password spray across many accounts",
+      "expected": [
+        "198.51.100.23"
+      ],
+      "found": [
+        "198.51.100.23"
+      ],
+      "detail": "40 accounts tried in 76 attempts",
+      "error": null,
+      "passed": true
+    },
+    {
+      "id": "SOC-003",
+      "name": "Successful login after many failures",
+      "expected": [
+        "m.khan"
+      ],
+      "found": [
+        "m.khan"
+      ],
+      "detail": "Login from 198.51.100.77 after 60 failures",
+      "error": null,
+      "passed": true
+    },
+    {
+      "id": "SOC-004",
+      "name": "Encoded PowerShell command",
+      "expected": [
+        "WS-013"
+      ],
+      "found": [
+        "WS-013"
+      ],
+      "detail": "m.khan ran encoded PowerShell from WINWORD.EXE",
+      "error": null,
+      "passed": true
+    },
+    {
+      "id": "SOC-005",
+      "name": "LSASS memory access",
+      "expected": [
+        "WS-013"
+      ],
+      "found": [
+        "WS-013"
+      ],
+      "detail": "rundll32.exe opened LSASS with 0x1410",
+      "error": null,
+      "passed": true
+    },
+    {
+      "id": "SOC-006",
+      "name": "Account added to an admin group",
+      "expected": [
+        "m.khan"
+      ],
+      "found": [
+        "m.khan"
+      ],
+      "detail": "Added helpdesk2 to Domain Admins",
+      "error": null,
+      "passed": true
+    },
+    {
+      "id": "SOC-007",
+      "name": "Windows security log cleared",
+      "expected": [
+        "SRV-05"
+      ],
+      "found": [
+        "SRV-05"
+      ],
+      "detail": "Security log cleared by m.khan",
+      "error": null,
+      "passed": true
+    },
+    {
+      "id": "SOC-008",
+      "name": "Service installed from a user-writable path",
+      "expected": [
+        "SRV-05"
+      ],
+      "found": [
+        "SRV-05"
+      ],
+      "detail": "WinHelperSvc runs C:/Windows/Temp/helper.exe",
+      "error": null,
+      "passed": true
+    },
+    {
+      "id": "SOC-009",
+      "name": "Scheduled task from a user-writable path",
+      "expected": [
+        "WS-013"
+      ],
+      "found": [
+        "WS-013"
+      ],
+      "detail": "OneDrive Sync runs C:/Users/Public/sync.exe",
+      "error": null,
+      "passed": true
+    },
+    {
+      "id": "SOC-010",
+      "name": "Kerberoasting",
+      "expected": [
+        "m.khan"
+      ],
+      "found": [
+        "m.khan"
+      ],
+      "detail": "RC4 tickets requested for 14 services",
+      "error": null,
+      "passed": true
+    },
+    {
+      "id": "SOC-011",
+      "name": "SSH brute force",
+      "expected": [
+        "198.51.100.90"
+      ],
+      "found": [
+        "198.51.100.90"
+      ],
+      "detail": "80 failed SSH logins on lnx-web01",
+      "error": null,
+      "passed": true
+    },
+    {
+      "id": "SOC-012",
+      "name": "Port scan",
+      "expected": [
+        "10.0.1.13"
+      ],
+      "found": [
+        "10.0.1.13"
+      ],
+      "detail": "201 ports tried in 5 minutes",
+      "error": null,
+      "passed": true
+    },
+    {
+      "id": "SOC-013",
+      "name": "Large upload to an external address",
+      "expected": [
+        "10.0.2.5"
+      ],
+      "found": [
+        "10.0.2.5"
+      ],
+      "detail": "2160 MB sent to 203.0.113.88",
+      "error": null,
+      "passed": true
+    },
+    {
+      "id": "SOC-014",
+      "name": "DNS tunnelling",
+      "expected": [
+        "10.0.1.13"
+      ],
+      "found": [
+        "10.0.1.13"
+      ],
+      "detail": "400 long unique queries to tunnel.example",
+      "error": null,
+      "passed": true
+    },
+    {
+      "id": "SOC-015",
+      "name": "Beaconing to an external address",
+      "expected": [
+        "10.0.1.13"
+      ],
+      "found": [
+        "10.0.1.13"
+      ],
+      "detail": "200 connections to 203.0.113.50 about every 60 seconds",
+      "error": null,
+      "passed": true
+    },
+    {
+      "id": "SOC-016",
+      "name": "Web injection or path traversal",
+      "expected": [
+        "198.51.100.61"
+      ],
+      "found": [
+        "198.51.100.61"
+      ],
+      "detail": "29 malicious requests to lnx-web01",
+      "error": null,
+      "passed": true
+    },
+    {
+      "id": "SOC-017",
+      "name": "One account logging in to many hosts",
+      "expected": [
+        "m.khan"
+      ],
+      "found": [
+        "m.khan"
+      ],
+      "detail": "Reached 12 hosts in 15 minutes",
+      "error": null,
+      "passed": true
+    },
+    {
+      "id": "SOC-018",
+      "name": "Backup or shadow copy deletion",
+      "expected": [
+        "SRV-05"
+      ],
+      "found": [
+        "SRV-05"
+      ],
+      "detail": "m.khan ran vssadmin.exe delete shadows /all /quiet",
+      "error": null,
+      "passed": true
+    }
+  ]
+}
