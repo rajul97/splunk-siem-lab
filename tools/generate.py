@@ -112,7 +112,9 @@ def generate(seed=7, now=None):
     add("windows", any_time(), EventCode=4698, user="SYSTEM", dest_host="WS-004",
         task_name="Updater", task_command="C:/Program Files/Updater/update.exe")
     add("sysmon", any_time(), EventCode=10, user="SYSTEM", dest_host="WS-009",
-        source_image="MsMpEng.exe", target_image="lsass.exe", granted_access="0x1410")
+        source_image="MsMpEng.exe",
+        source_path="C:/ProgramData/Microsoft/Windows Defender/Platform/4.18/MsMpEng.exe",
+        target_image="lsass.exe", granted_access="0x1410")
     for i in range(3):
         add("windows", any_time(), EventCode=4769, user="d.price", src_ip="10.0.1.4", dest_host="SRV-01",
             service_name=f"svc_old{i}", ticket_encryption="0x17")
@@ -139,6 +141,7 @@ def generate(seed=7, now=None):
         task_command="C:/Users/Public/sync.exe")
     a += r.randint(900, 2400)
     add("sysmon", a, EventCode=10, user=VICTIM, dest_host=VICTIM_HOST, source_image="rundll32.exe",
+        source_path="C:/Windows/System32/rundll32.exe",
         target_image="lsass.exe", granted_access="0x1410")
     a += r.randint(600, 1800)
     for i in range(200):  # 4. internal port scan

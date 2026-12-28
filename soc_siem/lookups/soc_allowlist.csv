@@ -3,4 +3,7 @@ scanner,10.0.5.10,Approved vulnerability scanner
 multi_host_account,svc_backup,Nightly backup account
 beacon_dest,203.0.113.10,Approved software update service
 identity_admin,svc_iam,Approved identity workflow
-lsass_reader,MsMpEng.exe,Microsoft Defender engine
+lsass_reader,C:/ProgramData/Microsoft/Windows Defender/Platform/*/MsMpEng.exe,Microsoft Defender engine
+lsass_reader,C:/Windows/System32/wbem/WmiPrvSE.exe,Windows management service
+lsass_reader,C:/Windows/System32/csrss.exe,Windows session process
+lsass_reader,C:/Windows/System32/wininit.exe,Windows start-up process

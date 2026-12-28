@@ -6,8 +6,8 @@ SOC-004,Encoded PowerShell command,high,40,T1059.001,Execution,"Decode the comma
 SOC-005,LSASS memory access,critical,60,T1003.001,Credential Access,Isolate the host and reset credentials of everyone who logged in to it.
 SOC-006,Account added to an admin group,critical,60,T1098,Persistence,"Confirm a change ticket exists. If not, remove the member and disable both accounts."
 SOC-007,Windows security log cleared,high,40,T1685.005,Defense Impairment,Find who cleared it and rebuild the timeline from the copies already in Splunk.
-SOC-008,Service installed from a user-writable path,high,40,T1543.003,Persistence,"Collect the file, stop the service and check the installing account."
-SOC-009,Scheduled task from a user-writable path,medium,20,T1053.005,Persistence,"Collect the file, remove the task and check the creating account."
+SOC-008,Service installed from an unusual path,high,40,T1543.003,Persistence,"Collect the file, stop the service and check the installing account."
+SOC-009,Suspicious scheduled task,medium,20,T1053.005,Persistence,"Collect the file, remove the task and check the creating account."
 SOC-010,Kerberoasting,high,40,T1558.003,Credential Access,Reset the requested service account passwords and move them to AES encryption.
 SOC-011,SSH brute force,medium,20,T1110.001,Credential Access,Block the source IP and allow key-based SSH only.
 SOC-012,Port scan,medium,20,T1046,Discovery,"Identify the scanning host. If it is not an approved scanner, isolate it."

@@ -63,6 +63,9 @@ TRUNCATE = 20000
 put("default/transforms.conf", """
 [soc_allowlist]
 filename = soc_allowlist.csv
+case_sensitive_match = false
+match_type = WILDCARD(value)
+max_matches = 1
 [soc_rules]
 filename = soc_rules.csv
 """)
